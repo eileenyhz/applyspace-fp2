@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ApplySpace · FP2</title>
+<meta name="description" content="ApplySpace, Team 10, IDSN 523. FP2: updated concept, visual system, prototype, testing protocol and AI production log.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: a bound handbook. Sticky index on the left, one reading column on the right. */
+:root {
+  --paper: #F5F3EF;
+  --surface: #FFFFFF;
+  --ink: #161616;
+  --muted: #6B6B6B;
+  --line: #D8D5CF;
+  --applied: #E4E1DA;
+  --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --sans: "Inter", -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --measure: 42rem;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #141413; --surface: #1D1C1A; --ink: #EDEAE4; --muted: #9A978F; --line: #33312D; --applied: #2A2926;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #141413; --surface: #1D1C1A; --ink: #EDEAE4; --muted: #9A978F; --line: #33312D; --applied: #2A2926;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 400 15px/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+p { margin: 0; }
+.label { font: 500 11px/1.4 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.muted { color: var(--muted); }
+
+/* ---------- Frame ---------- */
+.book { max-width: 72rem; margin: 0 auto; display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 4rem; padding-block: 3rem 6rem; }
+.index { position: sticky; top: 2rem; align-self: start; display: flex; flex-direction: column; gap: 2rem; }
+.index .mark { font: 400 22px/1 var(--serif); text-decoration: none; }
+.index ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.index li a { display: grid; grid-template-columns: 1.5rem 1fr; padding: 6px 0; text-decoration: none; color: var(--muted); transition: color .2s; }
+.index li a .n { font-variant-numeric: tabular-nums; }
+.index li a[aria-current="true"] { color: var(--ink); }
+.index li a[aria-current="true"] .t { font-family: var(--serif); font-size: 19px; line-height: 1.1; }
+.index .links { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+main { min-width: 0; display: flex; flex-direction: column; gap: 7rem; }
+@media (max-width: 860px) {
+  .book { grid-template-columns: minmax(0, 1fr); gap: 0; padding-block: 1.5rem 4rem; }
+  .index { display: none; }
+  main { gap: 5rem; }
+}
+
+/* ---------- Cover ---------- */
+.cover { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); gap: 3rem; align-items: end; padding-top: 2rem; }
+.cover h1 { font-size: clamp(56px, 9vw, 104px); line-height: .92; }
+.cover .lead { font: 400 clamp(22px, 2.6vw, 28px)/1.25 var(--serif); margin-top: 1.5rem; max-width: 28rem; }
+.cover .meta { margin-top: 2rem; display: flex; flex-direction: column; gap: 4px; }
+@media (max-width: 860px) { .cover { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-top: 0; } }
+
+/* The record card: the product's one signature object */
+.record { border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 14px; transition: background .45s ease, color .45s ease, border-color .45s ease; }
+.record[data-state="draft"] { background: #FFFFFF; color: #161616; border: 1.5px dashed #A9A59D; }
+.record[data-state="locked"] { background: #161616; color: #F5F3EF; border: 1.5px solid #161616; }
+.record .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.record .state { font: 500 10.5px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
+.record .co { font: 400 30px/1 var(--serif); }
+.record .role { font-size: 13px; opacity: .75; margin-top: 4px; }
+.record dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 13px; }
+.record dt { opacity: .55; }
+.record dd { margin: 0; }
+.record[data-state="draft"] dd.unconf { border-bottom: 1px dotted #A9A59D; justify-self: start; }
+.record button { all: unset; cursor: pointer; text-align: center; font: 500 13px/1 var(--sans); padding: 11px 14px; border-radius: 999px; transition: background .3s, color .3s; }
+.record[data-state="draft"] button { background: #161616; color: #F5F3EF; }
+.record[data-state="locked"] button { background: transparent; color: #F5F3EF; box-shadow: inset 0 0 0 1px #4A4844; }
+.lock-ico { width: 14px; height: 14px; display: inline-block; vertical-align: -2px; margin-right: 6px; }
+.cover figcaption { font-size: 12px; color: var(--muted); margin-top: 10px; }
+
+/* ---------- Contents (mobile + top of page) ---------- */
+.contents { border-top: 1px solid var(--ink); }
+.contents a { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) auto; gap: 1rem; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
+.contents a:hover .t { text-decoration: underline; }
+.contents .n { font-variant-numeric: tabular-nums; color: var(--muted); }
+.contents .t { font: 400 24px/1.2 var(--serif); }
+.contents .d { color: var(--muted); font-size: 13px; text-align: right; }
+@media (max-width: 560px) { .contents .d { display: none; } .contents a { grid-template-columns: 2rem minmax(0, 1fr); } }
+
+/* ---------- Sections ---------- */
+section { display: flex; flex-direction: column; gap: 3rem; }
+.sec-head { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--ink); padding-top: 14px; }
+.sec-head h2 { font-size: clamp(40px, 5.4vw, 60px); line-height: 1; }
+.sec-head p { max-width: var(--measure); color: var(--muted); }
+.row { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 2rem; }
+.row > .label { padding-top: 4px; }
+@media (max-width: 640px) { .row { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
+.prose { max-width: var(--measure); display: flex; flex-direction: column; gap: 12px; }
+
+.thesis { font: 400 clamp(26px, 3.2vw, 36px)/1.2 var(--serif); max-width: 40rem; }
+.thesis em { font-style: italic; }
+
+.principles { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.principles li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) 8rem; gap: 1rem; padding: 18px 0; border-top: 1px solid var(--line); }
+.principles li:last-child { border-bottom: 1px solid var(--line); }
+.principles .n { font: 400 28px/1 var(--serif); }
+.principles h3 { font-size: 24px; line-height: 1.15; }
+.principles p { margin-top: 6px; max-width: 34rem; }
+.principles .where { font-size: 12px; color: var(--muted); text-align: right; }
+@media (max-width: 640px) { .principles li { grid-template-columns: 2rem minmax(0, 1fr); } .principles .where { grid-column: 2; text-align: left; } }
+
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
+@media (max-width: 640px) { .two { grid-template-columns: minmax(0, 1fr); } }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.list li { padding: 9px 0; border-bottom: 1px solid var(--line); }
+.list li:first-child { border-top: 1px solid var(--line); }
+.list.no li::before { content: "—  "; color: var(--muted); }
+
+.changes { list-style: none; margin: 0; padding: 0; counter-reset: c; display: flex; flex-direction: column; gap: 14px; max-width: var(--measure); }
+.changes li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); counter-increment: c; }
+.changes li::before { content: counter(c); color: var(--muted); font-variant-numeric: tabular-nums; }
+.changes b { font-weight: 600; }
+
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+.stats .big { font: 400 clamp(44px, 5vw, 64px)/1 var(--serif); font-variant-numeric: tabular-nums; }
+.stats p { font-size: 13px; margin-top: 8px; max-width: 14rem; }
+.stats .src { color: var(--muted); font-size: 12px; margin-top: 4px; }
+@media (max-width: 640px) { .stats { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } }
+
+/* ---------- Visual system ---------- */
+.moods { display: flex; flex-direction: column; }
+.moods div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 1.5rem; padding: 12px 0; border-top: 1px solid var(--line); }
+.moods div:last-child { border-bottom: 1px solid var(--line); }
+.moods .ref { font: 400 19px/1.25 var(--serif); }
+@media (max-width: 560px) { .moods div { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 1.25rem 1rem; }
+.sw .chip { aspect-ratio: 4 / 3; border-radius: 10px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); max-width: 100%; }
+.sw .name { font-weight: 500; margin-top: 8px; font-size: 13px; }
+.sw .hex { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sw .use { font-size: 12px; color: var(--muted); }
+
+.pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill { font: 500 12px/1 var(--sans); padding: 7px 11px; border-radius: 999px; color: #161616; }
+
+.type { display: flex; flex-direction: column; }
+.type > div { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 1.5rem; align-items: baseline; padding: 16px 0; border-top: 1px solid var(--line); }
+.type > div:last-child { border-bottom: 1px solid var(--line); }
+.type .s1 { font: 400 44px/1.05 var(--serif); }
+.type .s2 { font: 400 16px/1.5 var(--sans); }
+.type .s3 { font: 500 11px/1.4 var(--sans); letter-spacing: .08em; text-transform: uppercase; }
+.type .s4 { font: 400 13px/1.5 var(--sans); color: var(--muted); }
+@media (max-width: 560px) { .type > div { grid-template-columns: minmax(0, 1fr); gap: 6px; } .type .s1 { font-size: 34px; } }
+
+.states { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.mini { border-radius: 12px; padding: 16px; font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
+.mini .co { font: 400 22px/1 var(--serif); }
+.mini.draft { background: #FFFFFF; color: #161616; border: 1.5px dashed #A9A59D; }
+.mini.locked { background: #161616; color: #F5F3EF; border: 1.5px solid #161616; }
+.mini .k { font: 500 10px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; opacity: .65; }
+@media (max-width: 480px) { .states { grid-template-columns: minmax(0, 1fr); } }
+
+.voice { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.voice li { font: 400 21px/1.3 var(--serif); }
+.voice li span { font: 400 12px/1.4 var(--sans); color: var(--muted); display: block; margin-top: 2px; }
+
+/* ---------- Figma frames ---------- */
+.frame { display: flex; flex-direction: column; gap: 10px; }
+.screen { position: relative; width: 100%; max-width: 100%; aspect-ratio: 16 / 10; border-radius: 14px; overflow: hidden; background: #1E1E1E; }
+.screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.screen .ph { position: absolute; inset: 0; display: grid; place-items: center; color: #9A978F; font-size: 13px; }
+.frame-foot { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+@media (max-width: 640px) { .screen { aspect-ratio: 3 / 4; } }
+
+.tabs { display: flex; gap: 6px; }
+.tabs button { all: unset; cursor: pointer; font: 500 13px/1 var(--sans); padding: 9px 14px; border-radius: 999px; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
+.tabs button[aria-selected="true"] { background: var(--ink); color: var(--paper); box-shadow: none; }
+
+.flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem 1.5rem; }
+.flow > li { display: flex; flex-direction: column; gap: 10px; }
+.flow h3 { font-size: 24px; }
+.flow ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.flow ol li { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); padding: 7px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+.flow ol li span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.flow .why { font-size: 12.5px; color: var(--muted); }
+@media (max-width: 900px) { .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .flow { grid-template-columns: minmax(0, 1fr); } }
+
+.recover { display: flex; flex-direction: column; }
+.recover div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 1.5rem; padding: 12px 0; border-top: 1px solid var(--line); }
+.recover div:last-child { border-bottom: 1px solid var(--line); }
+.recover .say { font: 400 19px/1.3 var(--serif); }
+@media (max-width: 560px) { .recover div { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+
+/* ---------- Testing ---------- */
+.scenario { font: 400 clamp(21px, 2.4vw, 26px)/1.35 var(--serif); max-width: 40rem; border-left: 1.5px solid var(--ink); padding-left: 1.25rem; }
+.tasks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.tasks > li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) minmax(0, 1fr) 5rem; gap: 1.5rem; padding: 20px 0; border-top: 1px solid var(--line); }
+.tasks > li:last-child { border-bottom: 1px solid var(--line); }
+.tasks .n { font: 400 28px/1 var(--serif); }
+.tasks .prompt { font: 400 19px/1.35 var(--serif); }
+.tasks .ok { font-size: 13.5px; }
+.tasks .target { text-align: right; }
+.tasks .target b { font: 400 28px/1 var(--serif); display: block; font-variant-numeric: tabular-nums; }
+.tasks .target small { font-size: 11px; color: var(--muted); }
+@media (max-width: 760px) { .tasks > li { grid-template-columns: 2rem minmax(0, 1fr); } .tasks .ok, .tasks .target { grid-column: 2; text-align: left; } }
+
+details { border-top: 1px solid var(--line); }
+details:last-of-type { border-bottom: 1px solid var(--line); }
+summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 16px 0; }
+summary::-webkit-details-marker { display: none; }
+summary h3 { font-size: 24px; }
+summary .plus { font-size: 20px; color: var(--muted); transition: transform .2s; }
+details[open] summary .plus { transform: rotate(45deg); }
+.det { padding: 0 0 1.5rem; display: flex; flex-direction: column; gap: 1.25rem; max-width: 46rem; }
+.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.steps li { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 1rem; }
+.steps .t { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; padding-top: 2px; }
+.steps b { font-weight: 600; display: block; }
+.steps q { display: block; font: italic 400 17px/1.4 var(--serif); margin-top: 4px; quotes: "“" "”"; }
+.qb { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+.qb ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.qb li.ours::after { content: " · ours"; color: var(--muted); font-size: 11px; }
+@media (max-width: 640px) { .qb { grid-template-columns: minmax(0, 1fr); } }
+.template { font: 400 20px/1.35 var(--serif); }
+.template i { font-style: normal; border-bottom: 1px dotted var(--muted); }
+
+/* ---------- AI log ---------- */
+.log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.log > li { padding: 22px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 1rem; }
+.log > li:last-child { border-bottom: 1px solid var(--line); }
+.log .n { font: 400 28px/1 var(--serif); }
+.log h3 { font-size: 22px; }
+.log .tool { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.log dl { margin: 14px 0 0; display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 10px 1.5rem; font-size: 14px; max-width: 46rem; }
+.log dt { color: var(--muted); }
+.log dd { margin: 0; }
+@media (max-width: 560px) { .log dl { grid-template-columns: minmax(0, 1fr); gap: 2px; } .log dd { margin-bottom: 10px; } }
+
+footer { border-top: 1px solid var(--ink); padding-top: 14px; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="book">
+
+  <nav class="index" aria-label="Sections">
+    <a class="mark" href="#top">ApplySpace</a>
+    <ol id="index">
+      <li><a href="#concept"><span class="n">1</span><span class="t">Concept</span></a></li>
+      <li><a href="#system"><span class="n">2</span><span class="t">Visual system</span></a></li>
+      <li><a href="#prototype"><span class="n">3</span><span class="t">Prototype</span></a></li>
+      <li><a href="#testing"><span class="n">4</span><span class="t">Testing protocol</span></a></li>
+      <li><a href="#ai-log"><span class="n">5</span><span class="t">AI production log</span></a></li>
+    </ol>
+    <div class="links">
+      <span class="label">Figma</span>
+      <a href="https://www.figma.com/proto/voc9ZipphFTPIiZNM5AyG3/ApplySpace?node-id=2-25&starting-point-node-id=2%3A25&scaling=contain" target="_blank" rel="noopener">Prototype ↗</a>
+      <a href="https://www.figma.com/design/voc9ZipphFTPIiZNM5AyG3/ApplySpace?node-id=83-3182" target="_blank" rel="noopener">Design system ↗</a>
+    </div>
+  </nav>
+
+  <main id="top">
+
+    <!-- Cover -->
+    <header class="cover">
+      <div>
+        <p class="label">FP2 · Prototype and testing update</p>
+        <h1>ApplySpace</h1>
+        <p class="lead">Weeks after applying, a recruiter calls. What did you send, and why?</p>
+        <div class="meta">
+          <span>An application workspace for college students.</span>
+          <span class="muted">Team 10 · Mengbo Chen, Xinyi (CC) Cui, Carl Shi, Eileen Zhang</span>
+          <span class="muted">IDSN 523 Digital Product Design · December 2, 2026</span>
+        </div>
+      </div>
+      <figure style="margin:0">
+        <div class="record" id="record" data-state="draft" aria-live="polite">
+          <div class="top">
+            <span class="state" id="record-state">Draft · review after submitting</span>
+          </div>
+          <div>
+            <div class="co">Figma</div>
+            <div class="role">Product Management Intern</div>
+          </div>
+          <dl>
+            <dt>Posting</dt><dd>Snapshot saved Oct 3</dd>
+            <dt>Résumé</dt><dd class="unconf">Alex_PM_Resume_v4.pdf</dd>
+            <dt>Why</dt><dd class="unconf">Led with accessibility</dd>
+          </dl>
+          <button type="button" id="lock-btn">Confirm what I sent</button>
+        </div>
+        <figcaption>Try it. A record stays a light draft until the student confirms it, then locks.</figcaption>
+      </figure>
+    </header>
+
+    <nav class="contents" aria-label="Contents">
+      <a href="#concept"><span class="n">1</span><span class="t">Updated product concept</span><span class="d">Thesis, principles, scope, changes</span></a>
+      <a href="#system"><span class="n">2</span><span class="t">Visual direction and design system</span><span class="d">Tokens, type, states, components</span></a>
+      <a href="#prototype"><span class="n">3</span><span class="t">High-fidelity prototype</span><span class="d">Playable, 12 screens</span></a>
+      <a href="#testing"><span class="n">4</span><span class="t">User testing protocol</span><span class="d">Participants, scenario, tasks</span></a>
+      <a href="#ai-log"><span class="n">5</span><span class="t">AI production log</span><span class="d">Tools, outputs, corrections</span></a>
+    </nav>
+
+    <!-- 1 Concept -->
+    <section id="concept" aria-labelledby="h-concept">
+      <div class="sec-head">
+        <span class="label">1 · Updated product concept</span>
+        <h2 id="h-concept">Continuity</h2>
+      </div>
+
+      <p class="thesis">For college students juggling dozens of tailored applications, ApplySpace makes the search feel <em>continuous</em>. It keeps a record of each application that the student confirms as sent, and brings it back the moment a recruiter calls.</p>
+
+      <div class="stats" aria-label="Why now">
+        <div><div class="big">109</div><p>applications per internship posting, up from 43 two years earlier</p><p class="src">Handshake, 2025</p></div>
+        <div><div class="big">52</div><p>days, the median wait from applying to a first interview</p><p class="src">Huntr, Q3 2026</p></div>
+        <div><div class="big">5%</div><p>of job seekers would let an AI agent apply for them</p><p class="src">Greenhouse, 2026</p></div>
+      </div>
+
+      <div class="row">
+        <span class="label">Principles</span>
+        <ol class="principles">
+          <li><span class="n">1</span><div><h3>Preserve context at the moment</h3><p>Save the posting and materials when the student applies. Saving has to take less effort than a spreadsheet row.</p></div><span class="where">Screens 02–03</span></li>
+          <li><span class="n">2</span><div><h3>Make decisions visible</h3><p>Show what was sent, what changed from the base résumé, and why. Dotted means unconfirmed; solid means confirmed.</p></div><span class="where">Screens 04–07</span></li>
+          <li><span class="n">3</span><div><h3>Guide without taking control</h3><p>AI suggests and drafts. The student reviews, confirms and submits on the employer’s site.</p></div><span class="where">Screens 05, 10</span></li>
+        </ol>
+      </div>
+
+      <div class="row">
+        <span class="label">Scope</span>
+        <div class="two">
+          <div>
+            <p class="label" style="margin-bottom:8px">ApplySpace does</p>
+            <ul class="list">
+              <li>Save a snapshot of the posting</li>
+              <li>Link the exact résumé version sent</li>
+              <li>Keep a one-line reason for applying</li>
+              <li>Lock the record once confirmed</li>
+              <li>Recall it in seconds when someone calls</li>
+            </ul>
+          </div>
+          <div>
+            <p class="label" style="margin-bottom:8px">ApplySpace doesn’t</p>
+            <ul class="list no">
+              <li>Find jobs</li>
+              <li>Autofill application forms</li>
+              <li>Submit applications</li>
+              <li>Send anything without confirmation</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <span class="label">Since FP1</span>
+        <ol class="changes">
+          <li><span><b>Built for volume.</b> The workspace became a searchable list of 24 applications with sorting and stage filters. The FP1 card layout showed too few at once.</span></li>
+          <li><span><b>Interview rounds split from stages.</b> One application can now hold several rounds, each with its own status.</span></li>
+          <li><span><b>Prep calendar added.</b> The flow now ends with scheduled preparation, not only with recall.</span></li>
+          <li><span><b>Locking is the student’s call.</b> Nothing locks automatically. The record locks only after the student confirms what they sent.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 2 Visual system -->
+    <section id="system" aria-labelledby="h-system">
+      <div class="sec-head">
+        <span class="label">2 · Visual direction and design system</span>
+        <h2 id="h-system">A calm personal archive</h2>
+        <p>Quiet, exact and reassuring. Color appears only where it means something: an application’s stage.</p>
+      </div>
+
+      <div class="row">
+        <span class="label">Moodboard</span>
+        <div class="moods">
+          <div><span class="ref">Soft monochrome control panel</span><span>Soft depth and simple progress, so moving through stages feels physical and calm.</span></div>
+          <div><span class="ref">Lunor dashboard</span><span>Near-black buttons and folder icons. Folder = application packet; dotted = draft, solid = confirmed.</span></div>
+          <div><span class="ref">Education dashboard with AI panel</span><span>Soft status colors and small labels on AI suggestions. AI that suggests and never acts.</span></div>
+          <div><span class="ref">Light and dark card pair</span><span>A light card in progress beside a dark resolved one. Dark = locked record; light = editable draft.</span></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <span class="label">Color</span>
+        <div style="display:flex;flex-direction:column;gap:2rem">
+          <div class="swatches">
+            <div class="sw"><div class="chip" style="background:#F5F3EF"></div><div class="name">Paper</div><div class="hex">#F5F3EF</div><div class="use">Page and sidebar</div></div>
+            <div class="sw"><div class="chip" style="background:#FFFFFF"></div><div class="name">Surface</div><div class="hex">#FFFFFF</div><div class="use">Cards and inputs</div></div>
+            <div class="sw"><div class="chip" style="background:#161616"></div><div class="name">Ink</div><div class="hex">#161616</div><div class="use">Primary actions, locked cards</div></div>
+            <div class="sw"><div class="chip" style="background:#6B6B6B"></div><div class="name">Muted</div><div class="hex">#6B6B6B</div><div class="use">Labels and meta</div></div>
+            <div class="sw"><div class="chip" style="background:#D8D5CF"></div><div class="name">Line</div><div class="hex">#D8D5CF</div><div class="use">Dividers</div></div>
+          </div>
+          <div>
+            <p class="label" style="margin-bottom:10px">Stage pills</p>
+            <div class="pills">
+              <span class="pill" style="background:#E4E1DA">Submitted</span>
+              <span class="pill" style="background:#E4E1DA">Screening</span>
+              <span class="pill" style="background:#DCD6F7">Interviewing</span>
+              <span class="pill" style="background:#F6E3C8">Awaiting decision</span>
+              <span class="pill" style="background:#D3EEDC">Offer</span>
+              <span class="pill" style="background:#EAEAEA">Closed</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <span class="label">Type</span>
+        <div class="type">
+          <div><span class="label">Display</span><span class="s1">Figma · Product Management Intern</span></div>
+          <div><span class="label">Interface</span><span class="s2">Resume v4 (PM) · Applied Oct 3 · Recruiter screen Nov 6</span></div>
+          <div><span class="label">Label</span><span class="s3">Submitted record · Next action</span></div>
+          <div><span class="label">Meta</span><span class="s4">Updated Oct 29</span></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <span class="label">Record states</span>
+        <div class="states">
+          <div class="mini draft"><span class="k">Draft · dotted = unconfirmed</span><span class="co">Asana</span><span>Product Operations Intern</span><span style="border-bottom:1px dotted #A9A59D;align-self:start">Ops resume · v1?</span></div>
+          <div class="mini locked"><span class="k">Locked · solid = confirmed</span><span class="co">Figma</span><span>Product Management Intern</span><span>PM resume · v4</span></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <span class="label">Icons and images</span>
+        <p class="prose">1.5 px outline icons for folders, documents, locks, messages, calendars and search. Company logos in monochrome. Documents shown as paper sheets with soft shadows. No stock photos.</p>
+      </div>
+
+      <div class="row">
+        <span class="label">Voice</span>
+        <ul class="voice">
+          <li>Saved exactly as you sent it · Oct 3, 10:42 PM<span>After locking</span></li>
+          <li>Figma removed this posting. Your copy is safe.<span>Posting taken down</span></li>
+          <li>Couldn’t read this page. Paste the description and we’ll keep it.<span>Capture failed</span></li>
+          <li>Suggested: Resume v4 (PM). Matches 8 of 11 keywords.<span>AI suggestion, with Use this / Choose another</span></li>
+        </ul>
+      </div>
+
+      <div class="frame">
+        <div class="screen" data-src="https://embed.figma.com/design/voc9ZipphFTPIiZNM5AyG3/ApplySpace?node-id=83-3182&embed-host=share">
+          <span class="ph">Loading the design system from Figma…</span>
+        </div>
+        <div class="frame-foot"><span>Components and states in Figma. Drag to pan, pinch or scroll to zoom.</span><a href="https://www.figma.com/design/voc9ZipphFTPIiZNM5AyG3/ApplySpace?node-id=83-3182" target="_blank" rel="noopener">Open in Figma ↗</a></div>
+      </div>
+    </section>
+
+    <!-- 3 Prototype -->
+    <section id="prototype" aria-labelledby="h-proto">
+      <div class="sec-head">
+        <span class="label">3 · High-fidelity prototype</span>
+        <h2 id="h-proto">From Submit to the recruiter call</h2>
+        <p>Alex, a grad student applying to 40+ PM internships, saves the Figma application, locks it, and finds it again five weeks later when Figma calls.</p>
+      </div>
+
+      <div class="frame">
+        <div class="tabs" role="tablist" aria-label="Prototype view">
+          <button type="button" role="tab" id="tab-play" aria-selected="true" aria-controls="view">Play the prototype</button>
+          <button type="button" role="tab" id="tab-all" aria-selected="false" aria-controls="view">All 12 screens</button>
+        </div>
+        <div class="screen" id="view" role="tabpanel" data-src="https://embed.figma.com/proto/voc9ZipphFTPIiZNM5AyG3/ApplySpace?node-id=2-25&starting-point-node-id=2%3A25&scaling=contain&content-scaling=fixed&embed-host=share">
+          <span class="ph">Loading the prototype from Figma…</span>
+        </div>
+        <div class="frame-foot"><span id="view-hint">Starts at 01 Your workspace. Click through as Alex.</span><a id="view-open" href="https://www.figma.com/proto/voc9ZipphFTPIiZNM5AyG3/ApplySpace?node-id=2-25&starting-point-node-id=2%3A25&scaling=contain" target="_blank" rel="noopener">Open full screen ↗</a></div>
+      </div>
+
+      <div class="row">
+        <span class="label">Core task flow</span>
+        <ol class="flow">
+          <li>
+            <h3>Capture</h3>
+            <ol>
+              <li><span>01</span>Your workspace</li>
+              <li><span>02</span>Figma role</li>
+              <li><span>03</span>Application materials</li>
+            </ol>
+            <p class="why">Posting saved the moment Alex applies.</p>
+          </li>
+          <li>
+            <h3>Decide and lock</h3>
+            <ol>
+              <li><span>04</span>Compare résumés</li>
+              <li><span>05</span>Your angle</li>
+              <li><span>06</span>Review packet</li>
+              <li><span>07</span>Packet saved</li>
+            </ol>
+            <p class="why">Alex picks v4, writes why, confirms. The card turns dark.</p>
+          </li>
+          <li>
+            <h3>Recall</h3>
+            <ol>
+              <li><span>08</span>Interview invitation</li>
+              <li><span>09</span>Quick Recall</li>
+            </ol>
+            <p class="why">Figma calls. The locked record is one search away.</p>
+          </li>
+          <li>
+            <h3>Prepare</h3>
+            <ol>
+              <li><span>10</span>Figma interview</li>
+              <li><span>11</span>Prep calendar</li>
+              <li><span>12</span>Your workspace</li>
+            </ol>
+            <p class="why">A brief built from Alex’s own record, then time to practice.</p>
+          </li>
+        </ol>
+      </div>
+
+      <div class="row">
+        <span class="label">When things go wrong</span>
+        <div class="recover">
+          <div><span class="say">Figma removed this posting. Your copy is safe.</span><span class="muted">The live link breaks. The saved snapshot stays readable.</span></div>
+          <div><span class="say">Couldn’t read this page. Paste the description and we’ll keep it.</span><span class="muted">Capture fails. The student pastes the text and keeps going.</span></div>
+          <div><span class="say">Résumé not confirmed yet.</span><span class="muted">The record stays a dotted draft until the student confirms the version.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Testing -->
+    <section id="testing" aria-labelledby="h-test">
+      <div class="sec-head">
+        <span class="label">4 · User testing protocol</span>
+        <h2 id="h-test">A recruiter is calling. What did you send?</h2>
+        <p>Route A, interaction observation. Three sessions of about 25 minutes, December 2–5.</p>
+      </div>
+
+      <div class="row">
+        <span class="label">What we want to learn</span>
+        <ul class="list">
+          <li><b>Navigation.</b> Can students find records, submitted materials and prep tools without help?</li>
+          <li><b>Usability.</b> Can they save a packet, recall it and schedule prep without extra steps?</li>
+          <li><b>Transparency.</b> Do they understand what is saved, which version was sent and what locking means?</li>
+        </ul>
+      </div>
+
+      <div class="row">
+        <span class="label">Participants</span>
+        <div class="prose">
+          <p>Three USC graduate students who applied to at least 10 internships or jobs in the past six months, tailor their résumés, and apply across several platforms. We recruit for different tracking habits: a spreadsheet, folders and email.</p>
+          <p class="muted">Not represented: undergraduates early in their search, experienced job seekers, people with accessibility needs, and long-term use. A simulated call is less stressful than a real one.</p>
+        </div>
+      </div>
+
+      <div class="row">
+        <span class="label">Scenario</span>
+        <p class="scenario">You are Alex, a graduate student applying to several product management internships. You tailor your résumé for different roles, and companies sometimes contact you weeks later.</p>
+      </div>
+
+      <div class="row">
+        <span class="label">Tasks</span>
+        <ol class="tasks">
+          <li><span class="n">1</span><p class="prompt">You just applied for a Product Management Intern role at Figma on their website. Do whatever you’d normally do so you can come back to it later.</p><p class="ok">Creates the record, checks the details, picks a résumé version and reaches a state they call confirmed or locked. Can say which version they sent.</p><p class="target"><b>60s</b><small>target</small></p></li>
+          <li><span class="n">2</span><p class="prompt">Weeks later, a Figma recruiter calls unexpectedly. Find the role, the résumé you sent and how you positioned your experience.</p><p class="ok">Finds the right role, Resume v4 and the accessibility angle without help. We note wrong turns and hesitation.</p><p class="target"><b>15s</b><small>target</small></p></li>
+          <li><span class="n">3</span><p class="prompt">You now have an interview Thursday at 2 PM. Review your application and set aside 30 minutes to prepare beforehand.</p><p class="ok">Finds the interview brief and submitted materials, schedules a prep block and recognizes the confirmation.</p><p class="target"><b>—</b><small>untimed</small></p></li>
+        </ol>
+      </div>
+
+      <div class="row">
+        <span class="label">Session guide</span>
+        <div>
+          <details>
+            <summary><h3>Moderator script</h3><span class="plus" aria-hidden="true">+</span></summary>
+            <div class="det">
+              <ol class="steps">
+                <li><span class="t">0:00 · 2 min</span><div><b>Welcome and consent</b>Explain the purpose, timing and note taking, and ask before recording.<q>We’re testing the design, not you. There are no wrong answers, and you can stop anytime.</q></div></li>
+                <li><span class="t">0:02 · 1 min</span><div><b>Think aloud</b>Ask them to narrate what they notice, expect and decide. Don’t teach the interface.<q>Please say what you’re looking at and what you expect to happen before you click.</q></div></li>
+                <li><span class="t">0:03 · 4 min</span><div><b>Background</b>Two or three questions about how they track applications today (see the question bank).</div></li>
+                <li><span class="t">0:07 · 12 min</span><div><b>Tasks</b>One task at a time, read aloud. Observe before probing. Hint only if they are clearly blocked, and log the hint. Time tasks 1 and 2 from the end of the prompt.</div></li>
+                <li><span class="t">0:19 · 6 min</span><div><b>Debrief</b>What felt clear or unclear, what they expected, and what they would change first. Ask for a confidence rating from 1 to 5.</div></li>
+              </ol>
+            </div>
+          </details>
+          <details>
+            <summary><h3>Question bank</h3><span class="plus" aria-hidden="true">+</span></summary>
+            <div class="det">
+              <div class="qb">
+                <div><p class="label">Before tasks</p><ul>
+                  <li>How do you currently handle this situation?</li>
+                  <li>What matters most when you do this?</li>
+                  <li class="ours">Tell me about the last time a company contacted you about an application. What did you do first?</li>
+                  <li class="ours">How do you know which résumé you sent where?</li>
+                </ul></div>
+                <div><p class="label">During tasks</p><ul>
+                  <li>What are you expecting to happen?</li>
+                  <li>What are you looking for now?</li>
+                  <li>What makes you say that?</li>
+                  <li class="ours">What do you think “lock” will do?</li>
+                  <li class="ours">What does the dark card tell you?</li>
+                </ul></div>
+                <div><p class="label">After tasks</p><ul>
+                  <li>What felt easiest or most difficult?</li>
+                  <li>What did you expect but not find?</li>
+                  <li>How confident would you feel doing this alone, and why?</li>
+                  <li class="ours">Would you trust this record during a real call? Why or why not?</li>
+                  <li class="ours">What would make you stop saving applications after the first week?</li>
+                </ul></div>
+              </div>
+            </div>
+          </details>
+          <details>
+            <summary><h3>Evidence we capture</h3><span class="plus" aria-hidden="true">+</span></summary>
+            <div class="det">
+              <ul class="list">
+                <li>Completion or abandonment, time on tasks 1 and 2, wrong turns, repeated actions, hesitation, requests for help.</li>
+                <li>What participants expect before acting, and how confident they feel afterward (1–5).</li>
+                <li>Direct quotes and observed behavior, logged separately from our interpretation.</li>
+              </ul>
+              <p class="template">Findings are written as: <i>[Users]</i> struggled to <i>[goal]</i> because <i>[observed cause]</i>, resulting in <i>[impact]</i>.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 AI log -->
+    <section id="ai-log" aria-labelledby="h-ai">
+      <div class="sec-head">
+        <span class="label">5 · AI production log</span>
+        <h2 id="h-ai">What AI made, and what we changed</h2>
+        <p>Tools used, what we asked for, what came back, what was off, and how we corrected it.</p>
+      </div>
+      <ol class="log" id="log"></ol>
+    </section>
+
+    <footer>
+      <span>ApplySpace · Team 10 · IDSN 523 Digital Product Design</span>
+      <a href="#top">Back to top ↑</a>
+    </footer>
+  </main>
+</div>
+
+<script>
+// AI production log entries. Each teammate adds their own; empty entries are not shown.
+const AI_LOG = [
+  {
+    title: "Figma prototype production",
+    tool: "ChatGPT / Codex with Figma",
+    input: "Our FP1 document and a request for a 10–12-screen interactive prototype using Alex’s fictional application scenario.",
+    output: "A 12-screen editable Figma prototype connecting application materials, résumé comparison, saved packets, Quick Recall and interview preparation.",
+    off: "Content and color usage didn’t yet match the fictional scenario and the FP1 visual direction.",
+    fix: "We specified Alex instead of personal details, asked for less explanatory text and more concrete examples, and moved the palette to paper-white surfaces with restrained status colors."
+  },
+  {
+    title: "Information architecture revision",
+    tool: "ChatGPT / Codex with Figma",
+    input: "Feedback that the workspace needed to support many applications through search, sorting, stages and multiple interview rounds.",
+    output: "A list-based workspace with 24 fictional applications, pagination, stage filters, sorting, a search example and interview progress timelines.",
+    off: "The card layout showed too few applications and didn’t separate application stages from interview rounds.",
+    fix: "We made high-volume tracking a core requirement and asked for searchable, sortable lists, clearer stages and separate interview-round information."
+  }
+];
+
+const log = document.getElementById('log');
+AI_LOG.filter(e => e.title).forEach((e, i) => {
+  const li = document.createElement('li');
+  li.innerHTML = `<span class="n">${i + 1}</span><div><h3></h3><p class="tool"></p><dl>
+    <dt>Input</dt><dd data-k="input"></dd><dt>Output</dt><dd data-k="output"></dd>
+    <dt>What was off</dt><dd data-k="off"></dd><dt>Our correction</dt><dd data-k="fix"></dd></dl></div>`;
+  li.querySelector('h3').textContent = e.title;
+  li.querySelector('.tool').textContent = e.tool;
+  li.querySelectorAll('dd').forEach(dd => dd.textContent = e[dd.dataset.k]);
+  log.appendChild(li);
+});
+
+// Record card: draft -> locked
+const rec = document.getElementById('record');
+const recState = document.getElementById('record-state');
+const lockBtn = document.getElementById('lock-btn');
+const lockSvg = '<svg class="lock-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>';
+lockBtn.addEventListener('click', () => {
+  const locked = rec.dataset.state === 'locked';
+  rec.dataset.state = locked ? 'draft' : 'locked';
+  recState.innerHTML = locked ? 'Draft · review after submitting' : lockSvg + 'Locked · saved exactly as you sent it';
+  lockBtn.textContent = locked ? 'Confirm what I sent' : 'Undo (demo)';
+});
+
+// Figma embeds load when they come near the viewport
+const load = el => {
+  if (el.querySelector('iframe')) return;
+  const f = document.createElement('iframe');
+  f.src = el.dataset.src;
+  f.title = 'ApplySpace in Figma';
+  f.allowFullscreen = true;
+  el.appendChild(f);
+};
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { load(e.target); io.unobserve(e.target); } }), { rootMargin: '600px' });
+document.querySelectorAll('.screen[data-src]').forEach(el => io.observe(el));
+
+// Prototype tabs
+const VIEWS = {
+  'tab-play': {
+    src: 'https://embed.figma.com/proto/voc9ZipphFTPIiZNM5AyG3/ApplySpace?node-id=2-25&starting-point-node-id=2%3A25&scaling=contain&content-scaling=fixed&embed-host=share',
+    open: 'https://www.figma.com/proto/voc9ZipphFTPIiZNM5AyG3/ApplySpace?node-id=2-25&starting-point-node-id=2%3A25&scaling=contain',
+    hint: 'Starts at 01 Your workspace. Click through as Alex.'
+  },
+  'tab-all': {
+    src: 'https://embed.figma.com/design/voc9ZipphFTPIiZNM5AyG3/ApplySpace?node-id=0-1&embed-host=share',
+    open: 'https://www.figma.com/design/voc9ZipphFTPIiZNM5AyG3/ApplySpace?node-id=0-1',
+    hint: 'Every screen on the canvas. Drag to pan, pinch or scroll to zoom.'
+  }
+};
+const view = document.getElementById('view');
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+  const v = VIEWS[b.id];
+  view.dataset.src = v.src;
+  view.querySelector('iframe')?.remove();
+  load(view);
+  document.getElementById('view-open').href = v.open;
+  document.getElementById('view-hint').textContent = v.hint;
+}));
+
+// Sticky index follows the reader
+const links = [...document.querySelectorAll('#index a')];
+const secs = links.map(a => document.querySelector(a.getAttribute('href')));
+const mark = () => {
+  let cur = -1;
+  secs.forEach((s, i) => { if (s.getBoundingClientRect().top < window.innerHeight * 0.4) cur = i; });
+  links.forEach((a, i) => a.setAttribute('aria-current', String(i === cur)));
+};
+document.addEventListener('scroll', mark, { passive: true });
+mark();
+</script>
+</body>
+</html>
