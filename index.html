@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ApplySpace · FP2</title>
-<meta name="description" content="ApplySpace, Team 10, IDSN 523. FP2: concept, visual system, prototype, testing protocol, AI production log and the plan to the final.">
+<meta name="description" content="ApplySpace, Team 8, IDSN 523. FP2: concept, visual system, prototype, testing protocol, AI production log and the plan to the final.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap">
@@ -64,12 +64,9 @@ section { margin-top: 72px; }
 
 /* ---------- Hero ---------- */
 .hero { padding-top: calc(88px + env(safe-area-inset-top, 0px)); }
-.mast { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: clamp(12px, 2vw, 28px); padding-block: 24px 40px; }
-.mast .w { font: 400 clamp(64px, 12.5vw, 184px)/.85 var(--serif); letter-spacing: -0.03em; }
-.mast .w:first-child { text-align: right; }
-@media (max-width: 760px) { .mast { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 20px; } .mast .w:first-child { text-align: center; } .mast .w:last-child { order: -1; display: none; } .mast .w:first-child { order: -2; } }
-.mast .w.solo { display: none; }
-@media (max-width: 760px) { .mast .w.solo { display: block; order: -3; } .mast .w:not(.solo) { display: none; } }
+.mast { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(24px, 5vw, 72px); padding-block: 24px 44px; }
+.mast h1 { font: 400 clamp(64px, 11.5vw, 168px)/.85 var(--serif); letter-spacing: -0.03em; }
+@media (max-width: 760px) { .mast { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
 
 /* The record card, the product's signature object */
 .record { width: min(300px, 100%); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 14px; transition: background .45s ease, color .45s ease, border-color .45s ease, transform .45s ease; }
@@ -89,7 +86,7 @@ section { margin-top: 72px; }
 
 .facts dl { margin: 0; display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); gap: 14px 12px; }
 .facts dt { font-size: 12.5px; color: var(--muted); padding-top: 2px; }
-.byline { text-align: center; font-size: 13px; color: var(--muted); margin: -12px 0 32px; }
+.byline { font-size: 13px; line-height: 1.7; color: var(--muted); margin-top: 22px; }
 .facts dd { margin: 0; }
 .thesis { font: 400 clamp(24px, 2.8vw, 34px)/1.22 var(--serif); }
 .thesis em { font-style: italic; }
@@ -120,6 +117,10 @@ section { margin-top: 72px; }
 .see img { border-radius: 8px; box-shadow: 0 0 0 1px var(--line); transition: transform .25s; }
 .see:hover img { transform: translateY(-3px); }
 .see:focus-visible img { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 32px; }
+.three b { display: block; font: 400 24px/1.15 var(--serif); margin-bottom: 6px; }
+@media (max-width: 700px) { .three { grid-template-columns: minmax(0, 1fr); } }
 
 /* core-flow diagram */
 .flowline { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; align-items: stretch; }
@@ -293,13 +294,11 @@ section { margin-top: 72px; }
 .qb li.ours::after { content: " · ours"; color: var(--muted); font-size: 11px; }
 
 /* ---------- AI log (agenda) ---------- */
-.agenda .day { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--ink); }
-.agenda .day h3 { font-size: 24px; }
-.agenda .row { display: grid; grid-template-columns: 11rem minmax(0, 1fr) minmax(0, 1fr); gap: 20px; padding-block: 16px; border-bottom: 1px solid var(--line); font-size: 14px; }
-.agenda .row .who { font: 400 18px/1.2 var(--serif); }
-.agenda .row .who small { display: block; font: 400 11.5px/1.4 var(--sans); color: var(--muted); margin-top: 4px; }
-.agenda .row b { font-weight: 500; display: block; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
-@media (max-width: 760px) { .agenda .row { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
+.ailog .r { display: grid; grid-template-columns: 3rem 9rem minmax(0, 1fr); gap: 20px; padding-block: 18px; border-top: 1px solid var(--line); align-items: baseline; }
+.ailog .r:first-child { border-top: 0; padding-top: 0; }
+.ailog .n { font: 400 32px/1 var(--serif); font-variant-numeric: lining-nums; }
+.ailog p { font: 400 clamp(20px, 2.1vw, 24px)/1.25 var(--serif); }
+@media (max-width: 600px) { .ailog .r { grid-template-columns: 2rem minmax(0, 1fr); gap: 4px 12px; } .ailog p { grid-column: 2; } }
 
 .week .r { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 20px; padding-block: 14px; border-top: 1px solid var(--line); align-items: baseline; }
 .week .r:first-child { border-top: 0; padding-top: 0; }
@@ -310,6 +309,59 @@ section { margin-top: 72px; }
 .todo li:first-child { border-top: 0; }
 .todo li::before { content: ""; width: 14px; height: 14px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px var(--muted); margin-top: 4px; }
 @media (max-width: 520px) { .week .r { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+
+/* ---------- Second-half hierarchy: one hero per section ---------- */
+.sys-hero { justify-content: center; padding-block: 52px; background-image: radial-gradient(color-mix(in srgb, var(--muted) 30%, transparent) 1px, transparent 1.5px); background-size: 22px 22px; }
+.pair { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: 32px 44px; }
+.pair figure { margin: 0; display: flex; flex-direction: column; gap: 18px; align-items: center; max-width: 100%; }
+.pair figcaption { font-size: 12.5px; color: var(--muted); background: var(--panel); padding: 3px 10px; border-radius: 999px; text-align: center; }
+.record.static { width: 270px; max-width: 100%; }
+.ratio { display: flex; height: 132px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+.ratio i { display: block; }
+.ratio-key { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; font-size: 12.5px; }
+.ratio-key small { display: block; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cta { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px 40px; padding-block: 40px; }
+.cta p { font: 400 clamp(30px, 3.6vw, 48px)/1.05 var(--serif); }
+.states { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.states span { font: 500 12px/1 var(--sans); padding: 7px 11px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); }
+a.pill { display: inline-block; white-space: nowrap; }
+
+.who { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 24px; }
+.who b { display: block; font: 400 clamp(52px, 5.6vw, 76px)/1 var(--serif); font-variant-numeric: lining-nums; white-space: nowrap; }
+.who span { display: block; font-size: 13px; margin-top: 8px; }
+.task .ok { margin-top: 0; }
+.task .see, .task .ph { margin-top: auto; }
+.task.key .top { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 28px; align-items: end; }
+.task.key .t { font-size: clamp(84px, 9.5vw, 136px); line-height: .85; }
+.task.key q { font-size: clamp(19px, 1.9vw, 23px); }
+@media (max-width: 600px) { .task.key .top { grid-template-columns: minmax(0, 1fr); gap: 14px; } }
+.ph { border: 1.5px dashed var(--muted); border-radius: 8px; aspect-ratio: 694 / 434; max-width: 100%; display: grid; place-content: center; text-align: center; gap: 4px; padding: 12px; font-size: 13px; }
+.ph small { color: var(--muted); font-size: 11.5px; }
+.sess { display: flex; gap: 3px; }
+.sess div { border-radius: 8px; background: var(--soft); padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 13.5px; }
+.sess span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sess small { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sess .main { background: var(--ink); color: var(--paper); }
+.sess .main small { color: inherit; opacity: .65; }
+@media (max-width: 700px) { .sess { flex-direction: column; } .sess div { flex: none !important; flex-direction: row; justify-content: space-between; } }
+.say { font: 400 clamp(22px, 2.3vw, 28px)/1.2 var(--serif); }
+
+.cal { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); border-top: 1px solid var(--ink); }
+.cal .day { padding: 14px 14px 6px; border-left: 1px solid var(--line); display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; font-size: 13px; }
+.cal .day:first-child { border-left: 0; padding-left: 0; }
+.cal .day.x3 { grid-column: span 3; background: var(--soft); }
+.cal .dow { font: 500 10.5px/1.4 var(--sans); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.cal .dn { font: 400 clamp(40px, 4.2vw, 56px)/1 var(--serif); font-variant-numeric: lining-nums; white-space: nowrap; }
+.cal h3 { font-size: 22px; line-height: 1.1; margin-top: 10px; }
+.cal .due { font: 500 11px/1 var(--sans); padding: 5px 9px; border-radius: 999px; background: var(--ink); color: var(--paper); white-space: nowrap; }
+@media (max-width: 900px) {
+  .cal { grid-template-columns: minmax(0, 1fr); }
+  .cal .day, .cal .day:first-child, .cal .day.x3 { grid-column: auto; border-left: 0; border-top: 1px solid var(--line); padding: 14px 0; background: none; }
+  .cal .day:first-child { border-top: 0; }
+  .cal h3 { margin-top: 2px; }
+}
+.todo.wide { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 4px 28px; }
+.todo.wide li { border-top: 0; }
 
 footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding-block: 28px 56px; font-size: 13px; color: var(--muted); }
 
@@ -343,8 +395,10 @@ dialog::backdrop { background: rgba(18,18,17,.78); backdrop-filter: blur(4px); }
   <!-- ================= Hero ================= -->
   <header class="hero">
     <div class="mast">
-      <span class="w solo" aria-hidden="true">ApplySpace</span>
-      <span class="w">Apply</span>
+      <div>
+        <h1>ApplySpace</h1>
+        <p class="byline">FP2 · Team 8 · IDSN 523 · December 2, 2026<br>Mengbo Chen, Xinyi (CC) Cui, Carl Shi, Eileen Zhang</p>
+      </div>
       <div class="record" id="record" data-state="draft" aria-live="polite">
         <span class="k" id="record-k">Draft · review after applying</span>
         <div><div class="co">Figma</div><div class="role">Product Management Intern</div></div>
@@ -355,9 +409,7 @@ dialog::backdrop { background: rgba(18,18,17,.78); backdrop-filter: blur(4px); }
         </dl>
         <button class="btn" type="button" id="record-btn">Lock what I sent</button>
       </div>
-      <span class="w">Space</span>
     </div>
-    <p class="byline">FP2 · Team 10 · Mengbo Chen, Xinyi (CC) Cui, Carl Shi, Eileen Zhang · IDSN 523 · December 2, 2026</p>
 
     <div class="board">
       <div class="p s4 facts">
@@ -382,19 +434,20 @@ dialog::backdrop { background: rgba(18,18,17,.78); backdrop-filter: blur(4px); }
       <div class="bar"><h2 id="h-concept">Concept</h2><span class="label">1 · Updated product concept</span></div>
       <div class="p s8">
         <span class="label">Experience thesis</span>
-        <p class="thesis">For college students juggling dozens of tailored applications, ApplySpace makes the search feel <em>continuous</em>. It keeps a record of each application that the student confirms as sent, and brings it back the moment a recruiter calls.</p>
+        <p class="thesis">For college students juggling dozens of tailored applications, ApplySpace makes the search feel <em>continuous</em> by keeping a locked record of what they sent and bringing it back when a recruiter calls.</p>
+        <p class="muted">ApplySpace doesn’t find jobs, autofill forms or submit applications. The student applies on the employer’s site; ApplySpace keeps the record.</p>
       </div>
       <div class="p s4">
         <span class="label">Why now</span>
         <div class="stat"><b>109</b><p>applications per internship posting, up from 43 two years earlier<small>Handshake, 2025</small></p></div>
+        <div class="stat"><b>74%</b><p>of job seekers tailor their résumé to the role, so versions pile up<small>Kickresume, 2025</small></p></div>
         <div class="stat"><b>52</b><p>days, median wait from applying to a first interview<small>Huntr, Q3 2026</small></p></div>
-        <div class="stat"><b>5%</b><p>of job seekers would let an AI agent apply for them<small>Greenhouse, 2026</small></p></div>
       </div>
 
       <div class="p s4">
         <span class="pn">1</span>
         <h3>Preserve context at the moment</h3>
-        <p>Save the posting and materials when the student applies, in less effort than a spreadsheet row.</p>
+        <p>Save the posting and materials at the moment the student applies.</p>
         <button class="see" type="button" data-shot="2"><img src="screens/s03.jpg" alt="" loading="lazy" width="694" height="434"><span>In the prototype: 03 Application materials</span></button>
       </div>
       <div class="p s4">
@@ -416,6 +469,14 @@ dialog::backdrop { background: rgba(18,18,17,.78); backdrop-filter: blur(4px); }
           <div class="node"><span class="muted">At submit</span><b>Save</b><span>The posting, the résumé version and one line of why, saved together.</span></div>
           <div class="node"><span class="muted">One tap</span><b>Lock</b><span>The record turns dark and stops changing. It shows exactly what was sent.</span></div>
           <div class="node"><span class="muted">When they call</span><b>Recall</b><span>Type two letters and the locked record is on screen. Target: under 15 seconds.</span></div>
+        </div>
+      </div>
+      <div class="p s12">
+        <span class="label">What changed since FP1</span>
+        <div class="three">
+          <div><b>Locking is the student’s call</b><span>Nothing locks automatically. The record locks when the student confirms what they sent.</span></div>
+          <div><b>Built for volume</b><span>The workspace is a searchable list of applications, with stage kept separate from interview round.</span></div>
+          <div><b>It runs</b><span>A coded web app now sits beside the Figma prototype.</span></div>
         </div>
       </div>
     </div>
@@ -495,28 +556,52 @@ dialog::backdrop { background: rgba(18,18,17,.78); backdrop-filter: blur(4px); }
   <section id="system" aria-labelledby="h-system">
     <div class="board">
       <div class="bar"><h2 id="h-system">A calm personal archive</h2><span class="label">2 · Visual direction and design system</span></div>
-      <div class="p s5">
-        <span class="label">Color</span>
-        <div class="sw">
-          <div><i style="background:#F5F3EF"></i>Paper<small>#F5F3EF</small></div>
-          <div><i style="background:#FFFFFF"></i>Surface<small>#FFFFFF</small></div>
-          <div><i style="background:#161616"></i>Ink<small>#161616</small></div>
-          <div><i style="background:#6B6B6B"></i>Muted<small>#6B6B6B</small></div>
-          <div><i style="background:#D8D5CF"></i>Line<small>#D8D5CF</small></div>
+
+      <div class="p s8 sys-hero">
+        <div class="pair">
+          <figure>
+            <div class="record static" data-state="draft">
+              <span class="k">Draft · review after applying</span>
+              <div><div class="co">Figma</div><div class="role">Product Management Intern</div></div>
+              <dl><dt>Posting</dt><dd>Snapshot saved Oct 3</dd><dt>Résumé</dt><dd class="u">PM résumé · v4</dd><dt>Why</dt><dd class="u">Led with accessibility</dd></dl>
+            </div>
+            <figcaption>Light, dashed, dotted: still editable</figcaption>
+          </figure>
+          <figure>
+            <div class="record static" data-state="locked">
+              <span class="k"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>Locked · Oct 3, 10:42 PM</span>
+              <div><div class="co">Figma</div><div class="role">Product Management Intern</div></div>
+              <dl><dt>Posting</dt><dd>Snapshot saved Oct 3</dd><dt>Résumé</dt><dd>PM résumé · v4</dd><dt>Why</dt><dd>Led with accessibility</dd></dl>
+            </div>
+            <figcaption>Dark, solid: exactly what was sent</figcaption>
+          </figure>
         </div>
-        <span class="label" style="margin-top:6px">Color only for stage</span>
+      </div>
+      <div class="p s4">
+        <span class="label">Color</span>
+        <div class="ratio" role="img" aria-label="Mostly paper, some white surface, a little ink"><i style="flex:6;background:#F5F3EF"></i><i style="flex:3;background:#FFFFFF"></i><i style="flex:1;background:#161616"></i></div>
+        <div class="ratio-key"><span>Paper<small>#F5F3EF</small></span><span>Surface<small>#FFFFFF</small></span><span>Ink<small>#161616</small></span></div>
+        <span class="label" style="margin-top:auto">Color appears only for stage</span>
         <div class="pills">
           <span style="background:#E4E1DA">Submitted</span><span style="background:#DCD6F7">Interviewing</span><span style="background:#F6E3C8">Awaiting decision</span><span style="background:#D3EEDC">Offer</span><span style="background:#EAEAEA">Closed</span>
         </div>
       </div>
+
+      <div class="p s12 cta">
+        <div>
+          <p>Every component, in every state.</p>
+          <div class="states"><span>Selected</span><span>Disabled</span><span>Loading</span><span>Success</span><span>Error</span></div>
+        </div>
+        <a class="pill dark" href="components.html">Open the component library →</a>
+      </div>
+
       <div class="p s4 spec">
         <span class="label">Type</span>
         <span class="big">Aa</span>
         <div class="row"><span style="font-family:var(--serif);font-size:20px">Instrument Serif</span><span>Titles, company names</span></div>
         <div class="row"><span>Inter</span><span>Interface, records</span></div>
-        <div class="row"><span class="label" style="color:var(--ink)">Label</span><span>Inter caps, tracked</span></div>
       </div>
-      <div class="p s3">
+      <div class="p s4">
         <span class="label">Icons · 1.5 px outline</span>
         <div class="icons">
           <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Packet</div>
@@ -527,15 +612,6 @@ dialog::backdrop { background: rgba(18,18,17,.78); backdrop-filter: blur(4px); }
           <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Confirmed</div>
         </div>
       </div>
-
-      <div class="p s4">
-        <span class="label">Record states</span>
-        <div class="cards2">
-          <div class="cardx d"><span class="label" style="color:#6B6B6B">Draft</span><span class="co">Asana</span><span style="border-bottom:1px dotted #A9A59D;align-self:start">Ops v1?</span></div>
-          <div class="cardx l"><span class="label" style="color:#A9A59D">Locked</span><span class="co">Figma</span><span>PM v4</span></div>
-        </div>
-        <p class="muted" style="font-size:13px">Light and dotted: still editable. Dark and solid: what was sent.</p>
-      </div>
       <div class="p s4">
         <span class="label">Voice</span>
         <ul class="voice">
@@ -544,30 +620,6 @@ dialog::backdrop { background: rgba(18,18,17,.78); backdrop-filter: blur(4px); }
           <li>Couldn’t read this page. Paste the description and we’ll keep it.<small>Capture failed</small></li>
         </ul>
       </div>
-      <div class="p s4">
-        <span class="label">Moodboard</span>
-        <div class="moods">
-          <div><b>Soft monochrome control panel</b>Soft depth, calm progress</div>
-          <div><b>Lunor dashboard</b>Folders for packets; dotted draft, solid confirmed</div>
-          <div><b>Education dashboard with AI panel</b>Small labeled AI suggestions</div>
-          <div><b>Light and dark card pair</b>Draft beside the resolved record</div>
-        </div>
-      </div>
-      <div class="p s12">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap">
-          <p style="max-width:38rem">Buttons, inputs, cards, navigation and feedback, each in its selected, disabled, loading, success and error states.</p>
-          <a class="pill dark" href="components.html">Open the component library →</a>
-        </div>
-      </div>
-      <div class="p s12">
-        <span class="label">Layout, spacing and elevation</span>
-        <dl class="plan" style="grid-template-columns:9rem minmax(0,1fr)">
-          <dt>Grid</dt><dd>Fixed left sidebar, serif page title, one main card with an optional supporting card.</dd>
-          <dt>Spacing</dt><dd>4 px base: 8, 12, 16, 24, 32, 48.</dd>
-          <dt>Radius</dt><dd>Controls 8 px, cards 12 px, the locked record 16 px, pills fully rounded.</dd>
-          <dt>Elevation</dt><dd>Flat white cards with 1 px lines. Only the locked record casts a shadow.</dd>
-        </dl>
-      </div>
     </div>
   </section>
 
@@ -575,40 +627,52 @@ dialog::backdrop { background: rgba(18,18,17,.78); backdrop-filter: blur(4px); }
   <section id="testing" aria-labelledby="h-test">
     <div class="board">
       <div class="bar"><h2 id="h-test">A recruiter is calling. What did you send?</h2><span class="label">4 · User testing protocol</span></div>
-      <div class="p s6">
+      <div class="p s7">
         <span class="label">Scenario, read aloud</span>
         <p class="scen">You are Alex, a graduate student applying to product management internships. You tailor your résumé for different roles, and companies sometimes contact you weeks later.</p>
       </div>
-      <div class="p s3">
-        <span class="label">Participants</span>
-        <p>Three USC graduate students who applied to 10+ internships or jobs in the past six months and tailor their résumés. Mixed habits: a spreadsheet, folders, email.</p>
-      </div>
-      <div class="p s3">
-        <span class="label">Not represented</span>
-        <p class="muted">Undergraduates early in their search, experienced job seekers, people with accessibility needs, and long-term use. A simulated call is calmer than a real one.</p>
+      <div class="p s5">
+        <span class="label">Who we test with</span>
+        <div class="who">
+          <div><b>3</b><span>moderated sessions, 25 minutes each, all three tasks</span></div>
+          <div><b>15–20</b><span>unmoderated responses to Task 2: time, path, and which résumé they say they sent</span></div>
+        </div>
+        <p style="font-size:13.5px">USC undergraduates and graduate students who applied to 10+ internships or jobs in the past six months and tailor their résumés.</p>
+        <p class="muted" style="font-size:13px">Not represented: students outside USC, experienced job seekers, people with accessibility needs, and long-term use. A simulated call is calmer than a real one, and unmoderated responses show what people did, not why.</p>
       </div>
 
-      <div class="p s4 task">
+      <div class="p s3 task">
         <span class="label">Task 1 · Save</span>
         <p class="t">60s<small>target</small></p>
         <q>You just applied to a Figma internship. Save what you’ll want to have on hand if a recruiter calls.</q>
-        <p class="ok">Success: the record holds the posting and the résumé sent, and the participant recognizes it as locked.</p>
+        <button class="see" type="button" data-shot="5"><img src="screens/s06.jpg" alt="" loading="lazy" width="694" height="434"><span>06 Review packet</span></button>
+        <p class="ok">Success: the record holds the posting and the résumé sent, and the participant recognizes it as locked. Benchmark: a spreadsheet row, about 20 seconds.</p>
       </div>
-      <div class="p s4 task">
+      <div class="p s6 task key">
         <span class="label">Task 2 · Recall</span>
-        <p class="t">15s<small>target</small></p>
-        <q>A Figma recruiter is on the phone about the PM internship. Show me the résumé they received, and tell me which project you led with and why.</q>
+        <div class="top">
+          <p class="t">15s<small>target</small></p>
+          <q>A Figma recruiter is on the phone about the PM internship. Show me the résumé they received, and tell me which project you led with and why.</q>
+        </div>
+        <button class="see" type="button" data-shot="8"><img src="screens/s09.jpg" alt="" loading="lazy" width="694" height="434"><span>09 Quick Recall</span></button>
         <p class="ok">Success: Figma PM Intern, résumé v4 and the Accessible Editor project, without help.</p>
       </div>
-      <div class="p s4 task">
-        <span class="label">Task 3 · Prepare</span>
+      <div class="p s3 task">
+        <span class="label">Task 3 · The posting</span>
         <p class="t">—<small>untimed</small></p>
-        <q>Your interview is Thursday at 2 p.m. Prepare one talking point you’d use and set aside 30 minutes beforehand.</q>
-        <p class="ok">Success: traces a suggestion to its source, edits it, and finds the saved prep block.</p>
+        <q>The recruiter asks what drew you to the role. The posting is no longer online. Find what it said.</q>
+        <div class="ph"><span>Saved posting in Recall</span><small>Added to the prototype Dec 3</small></div>
+        <p class="ok">Success: opens the saved posting and explains in their own words what “locked” means.</p>
       </div>
 
       <div class="p s12 acc">
-        <span class="label">Session guide · about 25 minutes</span>
+        <span class="label">One moderated session · about 25 minutes</span>
+        <div class="sess" role="img" aria-label="Welcome 3 minutes, background 4 minutes, three tasks 14 minutes, debrief 4 minutes">
+          <div style="flex:3"><span>Welcome</span><small>3 min</small></div>
+          <div style="flex:4"><span>Background</span><small>4 min</small></div>
+          <div class="main" style="flex:14"><span>Three tasks, one at a time</span><small>14 min</small></div>
+          <div style="flex:4"><span>Debrief</span><small>4 min</small></div>
+        </div>
         <div>
           <details>
             <summary>Moderator script</summary>
@@ -661,8 +725,10 @@ dialog::backdrop { background: rgba(18,18,17,.78); backdrop-filter: blur(4px); }
   <!-- ================= AI log ================= -->
   <section id="ai-log" aria-labelledby="h-ai">
     <div class="board">
-      <div class="bar"><h2 id="h-ai">AI production log</h2><span class="label">5 · Tools, outputs, corrections</span></div>
-      <div class="p s12 agenda" id="agenda"></div>
+      <div class="bar"><h2 id="h-ai">AI production log</h2><span class="label">5 · Brief AI production log</span></div>
+      <div class="p s4"><span class="pn">1</span><span class="label">Claude · Codex</span><p class="say">Used Claude and Codex to code a working prototype ready for testing.</p></div>
+      <div class="p s4"><span class="pn">2</span><span class="label">Claude</span><p class="say">Wrote our progress in a Word doc, then used Claude to build this page so it presents better.</p></div>
+      <div class="p s4"><span class="pn">3</span><span class="label">Claude</span><p class="say">Used Claude to critique our materials and decide our direction as a team.</p></div>
     </div>
   </section>
 
@@ -670,22 +736,23 @@ dialog::backdrop { background: rgba(18,18,17,.78); backdrop-filter: blur(4px); }
   <section id="week" aria-labelledby="h-week">
     <div class="board">
       <div class="bar"><h2 id="h-week">This week</h2><span class="label">Dec 2 – 9 · plan to the final</span></div>
-      <div class="p s8 week">
-        <div class="r"><span class="d">Dec 2<small>Wed</small></span><p>Submit FP2. Agree on one visual direction for the prototype and the design system.</p></div>
-        <div class="r"><span class="d">Dec 3<small>Thu</small></span><p>Get the prototype test-ready: one résumé version per record, recall that starts from search, error and recovery states.</p></div>
-        <div class="r"><span class="d">Dec 4 – 6<small>Fri – Sun</small></span><p>Three test sessions, about 25 minutes each. Log observations the same day.</p></div>
-        <div class="r"><span class="d">Dec 7<small>Mon</small></span><p>Write up three findings and revise the prototype. Draft the next test: an A/B proposal and hypothesis for saving an application.</p></div>
-        <div class="r"><span class="d">Dec 8<small>Tue</small></span><p>Final deck (8–10 minutes), demo rehearsal, final reflection.</p></div>
-        <div class="r"><span class="d">Dec 9<small>Wed · 7 pm</small></span><p>Present. Submit the deck, prototype link, component library, testing summary and AI log.</p></div>
+      <div class="p s12">
+        <div class="cal">
+          <div class="day"><span class="dow">Wed</span><span class="dn">2</span><span class="due">FP2 due</span><h3>Submit</h3><p>The coded app moves to paper and ink.</p></div>
+          <div class="day"><span class="dow">Thu</span><span class="dn">3</span><h3>Get test-ready</h3><p>One résumé version per record, the saved posting in Recall, the unmoderated test set up.</p></div>
+          <div class="day x3"><span class="dow">Fri – Sun</span><span class="dn">4 – 6</span><h3>Test</h3><p>Three moderated sessions, about 25 minutes each. The unmoderated test stays open. Observations logged the same day.</p></div>
+          <div class="day"><span class="dow">Mon</span><span class="dn">7</span><h3>Revise</h3><p>Three findings, the revisions they lead to, and the A/B proposal for the next test.</p></div>
+          <div class="day"><span class="dow">Tue</span><span class="dn">8</span><h3>Rehearse</h3><p>Final deck, demo run-through, reflection.</p></div>
+          <div class="day"><span class="dow">Wed</span><span class="dn">9</span><span class="due">Final · 7 pm</span><h3>Present</h3><p>Deck, prototype, component library, testing summary, AI log.</p></div>
+        </div>
       </div>
-      <div class="p s4">
+      <div class="p s12">
         <span class="label">Still missing for the final</span>
-        <ul class="todo">
+        <ul class="todo wide">
           <li>Test findings, and the revisions they led to</li>
           <li>Error and recovery states in the prototype</li>
           <li>Annotated wireflow</li>
           <li>The role of AI in the product, for the deck</li>
-          <li>AI log entries from every teammate</li>
           <li>Final reflection</li>
         </ul>
       </div>
@@ -693,7 +760,7 @@ dialog::backdrop { background: rgba(18,18,17,.78); backdrop-filter: blur(4px); }
   </section>
 
   <footer>
-    <span>ApplySpace · Team 10 · IDSN 523 Digital Product Design · FP2</span>
+    <span>ApplySpace · Team 8 · IDSN 523 Digital Product Design · FP2</span>
     <a href="#top">Back to top ↑</a>
   </footer>
 </main>
@@ -734,35 +801,6 @@ const SCREENS = [
 ];
 const FATE = { keep: 'Keep', merge: 'Merge', cut: 'Cut', simplify: 'Simplify', later: 'Later' };
 const src = s => `screens/s${s.n}.jpg`;
-
-// AI production log. Each teammate adds their own entries here.
-const AI_LOG = [
-  { group: 'Figma prototype', who: 'Team', tool: 'ChatGPT / Codex with Figma',
-    task: 'Our FP1 document and a request for a 10–12-screen interactive prototype of Alex’s application journey.',
-    out: 'A 12-screen editable Figma prototype: materials, résumé comparison, saved packets, Quick Recall and interview prep.',
-    off: 'Content and color didn’t match the scenario or the FP1 direction.',
-    fix: 'Used Alex instead of personal details, cut explanatory text, moved to paper-white surfaces with restrained status colors.' },
-  { group: 'Figma prototype', who: 'Team', tool: 'ChatGPT / Codex with Figma',
-    task: 'Support many applications: search, sorting, stages and multiple interview rounds.',
-    out: 'A list workspace with 24 fictional applications, stage filters, sorting, search and interview timelines.',
-    off: 'Cards showed too few applications and mixed up stages with interview rounds.',
-    fix: 'Made high-volume tracking a requirement; asked for searchable lists and separate interview rounds.' },
-  { group: 'Working prototype', who: 'Team', tool: 'Codex',
-    task: 'Build an interview prep pack from a saved application.',
-    out: 'A PDF export with the saved posting, the submitted résumé and a prompt the student can use in an AI chat.',
-    off: 'The entry point was easy to overlook.',
-    fix: 'Made the pack a labeled primary action with a download icon and moved it to the first mobile screen; checked the PDF download in a browser.' },
-  { group: 'Research and writing', who: 'Eileen', tool: 'Claude',
-    task: 'Deep research for FP1: market reports, student surveys, Reddit testimonies and competitors (Simplify, Teal, Huntr, Jobright).',
-    out: 'A sourced FP1 document, competitor table, experience thesis and slide bullets.',
-    off: 'Reddit quotes came from search snippets, not the threads. Slides were too crowded for five minutes.',
-    fix: 'Flagged the Reddit quotes for manual checking; asked for a five-minute deck with a few bullets per slide and conversational speaker notes.' },
-  { group: 'Critique and FP2 site', who: 'Eileen', tool: 'Claude',
-    task: 'Audit the 12-screen prototype against our principles, and build this FP2 site.',
-    out: 'A screen-by-screen critique of the prototype and this page.',
-    off: 'The first site was a long text scroll with little to look at. The design-system embed showed an empty frame.',
-    fix: 'Rejected the first version; asked for real screens and interactions, then cut the page back to what FP2 asks for.' }
-];
 
 // ---------- Hero record ----------
 const rec = document.getElementById('record');
@@ -842,25 +880,6 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight') openShot(cur + 1);
 });
 document.querySelectorAll('[data-open="proto"]').forEach(b => b.addEventListener('click', openProto));
-
-// ---------- AI log as an agenda ----------
-const agenda = document.getElementById('agenda');
-let lastGroup = '';
-AI_LOG.forEach((e, i) => {
-  if (e.group !== lastGroup) {
-    const d = document.createElement('div'); d.className = 'day';
-    d.innerHTML = '<h3></h3><span class="label"></span>';
-    d.querySelector('h3').textContent = e.group;
-    d.querySelector('.label').textContent = e.tool;
-    agenda.appendChild(d); lastGroup = e.group;
-  }
-  const r = document.createElement('div'); r.className = 'row';
-  r.innerHTML = `<div class="who"></div><div><b>Asked</b><p data-k="task"></p><b style="margin-top:10px">Got</b><p data-k="out"></p></div><div><b>What was off</b><p data-k="off"></p><b style="margin-top:10px">Our correction</b><p data-k="fix"></p></div>`;
-  r.querySelector('.who').innerHTML = `${String(i + 1).padStart(2, '0')}<small></small>`;
-  r.querySelector('.who small').textContent = e.who;
-  r.querySelectorAll('[data-k]').forEach(p => p.textContent = e[p.dataset.k]);
-  agenda.appendChild(r);
-});
 
 // ---------- Nav follows the reader ----------
 const links = [...document.querySelectorAll('.nav a:not(.brand)')];
