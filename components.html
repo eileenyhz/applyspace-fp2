@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ApplySpace · Components</title>
+<meta name="description" content="ApplySpace design system: tokens and components with selected, disabled, loading, success and error states.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: the same hairline board as the FP2 page. One board per component family, one panel per component. */
+:root {
+  --paper: #F5F3EF; --surface: #FFFFFF; --ink: #161616; --ink-hover: #333230; --muted: #6B6B6B; --line: #D8D5CF; --soft: #E4E1DA;
+  --interview: #DCD6F7; --attention: #F6E3C8; --offer: #D3EEDC; --closed: #EAEAEA;
+  --error: #B23A2E; --error-fill: #F8DDD8;
+  --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --sans: "Inter", -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --r-control: 8px; --r-card: 12px; --r-record: 16px; --r-pill: 999px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --paper: #121211; --surface: #1F1E1C; --ink: #EDEAE4; --ink-hover: #FFFFFF; --muted: #9A978F; --line: #33312D; --soft: #2A2926; --error: #F08A7E; --error-fill: #3A1F1B; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --paper: #121211; --surface: #1F1E1C; --ink: #EDEAE4; --ink-hover: #FFFFFF; --muted: #9A978F; --line: #33312D; --soft: #2A2926; --error: #F08A7E; --error-fill: #3A1F1B; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+p { margin: 0; }
+.label { font: 500 10.5px/1.4 var(--sans); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.muted { color: var(--muted); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+.nav { position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); z-index: 20; display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(12px); box-shadow: 0 0 0 1px var(--line), 0 6px 24px rgba(0,0,0,.06); max-width: calc(100% - 24px); overflow-x: auto; scrollbar-width: none; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a { white-space: nowrap; text-decoration: none; font-size: 13px; padding: 7px 12px; border-radius: 999px; color: var(--muted); }
+.nav a.brand { font: 400 16px/1 var(--serif); color: var(--ink); padding: 7px 12px 7px 14px; }
+.nav a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+header { padding: calc(104px + env(safe-area-inset-top, 0px)) 0 8px; display: flex; flex-direction: column; gap: 10px; }
+header h1 { font-size: clamp(56px, 9vw, 112px); line-height: .9; letter-spacing: -0.03em; }
+header p { max-width: 40rem; }
+
+section { margin-top: 56px; }
+.board { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.p { background: var(--paper); padding: 28px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.s4 { grid-column: span 4; } .s6 { grid-column: span 6; } .s8 { grid-column: span 8; } .s12 { grid-column: span 12; }
+@media (max-width: 900px) { .board > * { grid-column: span 12 !important; } }
+@media (max-width: 600px) { .p { padding: 22px 18px; } }
+.bar { grid-column: span 12; background: var(--paper); display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 10px 28px; flex-wrap: wrap; }
+.bar h2 { font-size: clamp(30px, 4vw, 44px); line-height: 1.05; }
+@media (max-width: 600px) { .bar { padding: 10px 18px; } }
+.note { font-size: 13px; color: var(--muted); max-width: 44rem; }
+
+/* state matrix */
+.scroll { overflow-x: auto; }
+.matrix { display: grid; grid-template-columns: 6.5rem repeat(5, minmax(7.5rem, 1fr)); gap: 16px 14px; align-items: center; min-width: 680px; }
+.matrix .h { font: 500 10.5px/1.4 var(--sans); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.matrix .rowh { font-size: 13px; }
+.spec { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 20px 16px; align-items: start; }
+.spec > div { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+
+/* ---------- Tokens ---------- */
+.sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 14px 10px; }
+.sw div { display: flex; flex-direction: column; gap: 5px; font-size: 12px; }
+.sw i { display: block; height: 56px; border-radius: 10px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+.sw small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.type > div > div { display: grid; grid-template-columns: 6rem minmax(0, 1fr) auto; gap: 14px; align-items: baseline; padding-block: 12px; border-top: 1px solid var(--line); }
+.type > div > div:first-child { border-top: 0; padding-top: 0; }
+.type small { color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+.t-display { font: 400 34px/1.05 var(--serif); }
+.t-title { font: 400 22px/1.15 var(--serif); }
+.t-body { font: 400 15px/1.55 var(--sans); }
+.t-label { font: 500 10.5px/1.4 var(--sans); letter-spacing: .09em; text-transform: uppercase; }
+.t-meta { font: 400 12.5px/1.4 var(--sans); color: var(--muted); }
+@media (max-width: 520px) { .type > div > div { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+.space { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+.space div { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.space i { display: block; background: var(--ink); height: 12px; border-radius: 2px; }
+.shapes { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 14px; }
+.shapes div { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+.shapes small { color: var(--muted); }
+.shapes i { display: block; height: 64px; background: var(--surface); }
+
+/* ---------- Buttons ---------- */
+.c-btn { font: 500 13px/1 var(--sans); padding: 11px 16px; border-radius: var(--r-control); border: 1px solid transparent; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; justify-self: start; transition: background .15s, border-color .15s; white-space: nowrap; }
+.c-btn svg { width: 14px; height: 14px; flex: none; }
+.c-btn.primary { background: var(--ink); color: var(--paper); }
+.c-btn.primary:hover, .c-btn.primary.is-hover { background: var(--ink-hover); }
+.c-btn.secondary { background: var(--surface); color: var(--ink); border-color: var(--line); }
+.c-btn.secondary:hover, .c-btn.secondary.is-hover { border-color: var(--ink); }
+.c-btn.quiet { background: transparent; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; padding-inline: 4px; }
+.c-btn.quiet:hover, .c-btn.quiet.is-hover { color: var(--muted); }
+.c-btn:focus-visible, .is-focus { outline: 2px solid var(--ink); outline-offset: 3px; }
+.c-btn:disabled { cursor: not-allowed; }
+.c-btn.primary:disabled { background: var(--soft); color: var(--muted); }
+.c-btn.secondary:disabled { color: var(--muted); border-color: var(--line); background: transparent; }
+.c-btn.quiet:disabled { color: var(--muted); text-decoration: none; }
+.c-btn[aria-busy="true"] { cursor: progress; }
+.spin { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite; flex: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- Inputs ---------- */
+.c-field { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; }
+.c-field > span { color: var(--muted); }
+.c-input { font: 400 14px/1.3 var(--sans); padding: 10px 12px; border-radius: var(--r-control); border: 1px solid var(--line); background: var(--surface); color: var(--ink); width: 100%; min-width: 0; }
+.c-input::placeholder { color: var(--muted); }
+.c-input:focus, .c-input.is-focus { outline: 2px solid var(--ink); outline-offset: 1px; border-color: var(--ink); }
+.c-input:disabled { background: var(--soft); color: var(--muted); cursor: not-allowed; }
+.c-input[aria-invalid="true"] { border-color: var(--error); }
+.c-msg { font-size: 12px; color: var(--muted); }
+.c-msg.err { color: var(--error); }
+.c-msg.ok { display: inline-flex; gap: 6px; align-items: center; }
+.c-msg svg { width: 12px; height: 12px; }
+.c-search { position: relative; }
+.c-search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--muted); pointer-events: none; }
+.c-search .c-input { padding-left: 36px; }
+.c-check { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; }
+.c-check input { appearance: none; width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--muted); background: var(--surface); margin: 0; display: grid; place-content: center; cursor: pointer; flex: none; }
+.c-check input:checked { background: var(--ink); border-color: var(--ink); }
+.c-check input:checked::after { content: ""; width: 9px; height: 5px; border: 2px solid var(--paper); border-top: 0; border-right: 0; transform: rotate(-45deg) translateY(-1px); }
+.c-check input:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.c-check input:disabled { border-color: var(--line); background: var(--soft); cursor: not-allowed; }
+.c-check:has(input:disabled) { color: var(--muted); cursor: not-allowed; }
+.c-choice { display: flex; flex-wrap: wrap; gap: 6px; }
+.c-choice button { font: 500 12.5px/1 var(--sans); padding: 9px 12px; border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.c-choice button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.c-choice button:disabled { color: var(--muted); background: transparent; cursor: not-allowed; }
+.c-choice button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* ---------- Cards ---------- */
+.c-card { border-radius: var(--r-card); padding: 16px; font-size: 13px; display: flex; flex-direction: column; gap: 6px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); min-height: 132px; }
+.c-card .co { font: 400 24px/1 var(--serif); margin-block: 2px; }
+.c-card .k { font: 500 10px/1 var(--sans); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.c-card .k svg { width: 12px; height: 12px; }
+.c-card.selected { border: 2px solid var(--ink); padding: 15px; }
+.c-card.draft { background: #FFFFFF; color: #161616; border: 1.5px dashed #A9A59D; }
+.c-card.draft .k { color: #6B6B6B; }
+.c-card.draft .u { border-bottom: 1px dotted #A9A59D; align-self: start; }
+.c-card.locked { background: #161616; color: #F5F3EF; border-color: #161616; border-radius: var(--r-record); box-shadow: 0 18px 40px rgba(0,0,0,.18); }
+.c-card.locked .k { color: #A9A59D; }
+.c-card.inset { background: var(--soft); border-color: transparent; }
+.c-card.disabled { background: transparent; color: var(--muted); }
+.c-card.disabled .co { color: var(--muted); }
+.sk { border-radius: 4px; background: linear-gradient(90deg, var(--soft) 25%, var(--line) 50%, var(--soft) 75%); background-size: 200% 100%; animation: sk 1.4s linear infinite; height: 12px; }
+@keyframes sk { to { background-position: -200% 0; } }
+
+/* ---------- Navigation ---------- */
+.c-side { display: flex; flex-direction: column; gap: 2px; width: 100%; max-width: 220px; }
+.c-side a { text-decoration: none; font-size: 14px; padding: 10px 12px; border-radius: var(--r-control); display: flex; justify-content: space-between; gap: 8px; }
+.c-side a:hover { background: var(--soft); }
+.c-side a[aria-current="page"] { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font-weight: 500; }
+.c-side a[aria-disabled="true"] { color: var(--muted); pointer-events: none; }
+.c-side a:focus-visible, .c-tabs button:focus-visible, .c-pages button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.c-side small { color: var(--muted); }
+.c-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.c-tabs button { font: 500 12.5px/1 var(--sans); padding: 9px 12px; border-radius: var(--r-control); border: 0; background: transparent; color: var(--ink); cursor: pointer; }
+.c-tabs button:hover { background: var(--soft); }
+.c-tabs button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
+.c-tabs button:disabled { color: var(--muted); cursor: not-allowed; background: transparent; }
+.c-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; font-size: 12px; }
+.c-steps div { border-top: 2px solid var(--line); padding-top: 8px; color: var(--muted); }
+.c-steps div.done { border-color: var(--ink); color: var(--ink); }
+.c-steps div.now { border-color: var(--ink); color: var(--ink); font-weight: 500; }
+.c-pages { display: flex; gap: 4px; }
+.c-pages button { font: 500 12.5px/1 var(--sans); width: 30px; height: 30px; border-radius: var(--r-control); border: 0; background: transparent; color: var(--ink); cursor: pointer; font-variant-numeric: tabular-nums; }
+.c-pages button[aria-current="page"] { background: var(--ink); color: var(--paper); }
+.c-pages button:disabled { color: var(--muted); cursor: not-allowed; }
+
+/* ---------- Feedback ---------- */
+.c-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.c-pill { font: 500 12px/1 var(--sans); padding: 7px 11px; border-radius: var(--r-pill); color: #161616; }
+.c-ai { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; padding: 10px 12px; border-radius: var(--r-control); background: var(--surface); border: 1px solid var(--line); }
+.c-ai .tag { font: 500 10px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; background: var(--interview); color: #161616; border-radius: var(--r-pill); padding: 5px 8px; }
+.c-ai .c-btn { padding: 7px 10px; font-size: 12px; }
+.c-banner { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: var(--r-control); font-size: 13.5px; border: 1px solid var(--line); background: var(--surface); }
+.c-banner svg { width: 16px; height: 16px; flex: none; margin-top: 2px; }
+.c-banner .body { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; min-width: 0; }
+.c-banner.ok { background: var(--offer); border-color: transparent; color: #161616; }
+.c-banner.err { background: var(--error-fill); border-color: transparent; }
+.c-banner.err svg { color: var(--error); }
+.c-banner.info { background: var(--soft); border-color: transparent; }
+.c-loading { display: flex; gap: 10px; align-items: center; font-size: 13.5px; color: var(--muted); }
+.c-empty { border: 1.5px dashed var(--line); border-radius: var(--r-card); padding: 22px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.c-empty h3 { font-size: 22px; }
+
+footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding-block: 28px 56px; font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Sections">
+  <a class="brand" href="index.html">← ApplySpace</a>
+  <a href="#tokens">Tokens</a>
+  <a href="#buttons">Buttons</a>
+  <a href="#inputs">Inputs</a>
+  <a href="#cards">Cards</a>
+  <a href="#navigation">Navigation</a>
+  <a href="#feedback">Feedback</a>
+</nav>
+
+<main class="wrap">
+  <header>
+    <span class="label">ApplySpace · Design system · FP2</span>
+    <h1>Components</h1>
+    <p>The parts the core flow is built from, in paper and ink. Every component is live on this page, with its selected, disabled, loading, success and error states.</p>
+  </header>
+
+  <!-- ================= Tokens ================= -->
+  <section id="tokens" aria-labelledby="h-tokens">
+    <div class="board">
+      <div class="bar"><h2 id="h-tokens">Tokens</h2><span class="label">Color · type · spacing · borders · radius · elevation</span></div>
+      <div class="p s8">
+        <span class="label">Color</span>
+        <div class="sw">
+          <div><i style="background:#F5F3EF"></i>Paper<small>#F5F3EF</small></div>
+          <div><i style="background:#FFFFFF"></i>Surface<small>#FFFFFF</small></div>
+          <div><i style="background:#161616"></i>Ink<small>#161616</small></div>
+          <div><i style="background:#6B6B6B"></i>Muted<small>#6B6B6B</small></div>
+          <div><i style="background:#D8D5CF"></i>Line<small>#D8D5CF</small></div>
+          <div><i style="background:#E4E1DA"></i>Applied<small>#E4E1DA</small></div>
+        </div>
+        <span class="label">Status and feedback</span>
+        <div class="sw">
+          <div><i style="background:#DCD6F7"></i>Interview<small>#DCD6F7</small></div>
+          <div><i style="background:#F6E3C8"></i>Attention<small>#F6E3C8</small></div>
+          <div><i style="background:#D3EEDC"></i>Offer · success<small>#D3EEDC</small></div>
+          <div><i style="background:#EAEAEA"></i>Closed<small>#EAEAEA</small></div>
+          <div><i style="background:#F8DDD8"></i>Error fill<small>#F8DDD8</small></div>
+          <div><i style="background:#B23A2E"></i>Error<small>#B23A2E</small></div>
+        </div>
+        <p class="note">Primary is Ink. Secondary is Surface with a Line border. Color appears only for an application’s stage and for feedback.</p>
+      </div>
+      <div class="p s4 type">
+        <span class="label">Type</span>
+        <div>
+          <div><span class="label">Display</span><span class="t-display">Figma</span><small>Instrument Serif 34</small></div>
+          <div><span class="label">Title</span><span class="t-title">Quick Recall</span><small>Instrument Serif 22</small></div>
+          <div><span class="label">Body</span><span class="t-body">PM résumé · v4</span><small>Inter 15</small></div>
+          <div><span class="label">Label</span><span class="t-label">Locked record</span><small>Inter 10.5 caps</small></div>
+          <div><span class="label">Meta</span><span class="t-meta">Applied Oct 3</span><small>Inter 12.5</small></div>
+        </div>
+      </div>
+      <div class="p s4">
+        <span class="label">Spacing · 4 px base</span>
+        <div class="space">
+          <div><i style="width:4px"></i>4</div><div><i style="width:8px"></i>8</div><div><i style="width:12px"></i>12</div><div><i style="width:16px"></i>16</div><div><i style="width:24px"></i>24</div><div><i style="width:32px"></i>32</div><div><i style="width:48px"></i>48</div>
+        </div>
+      </div>
+      <div class="p s4">
+        <span class="label">Radius</span>
+        <div class="shapes">
+          <div><i style="border-radius:8px;border:1px solid var(--line)"></i>Control<small>8 px</small></div>
+          <div><i style="border-radius:12px;border:1px solid var(--line)"></i>Card<small>12 px</small></div>
+          <div><i style="border-radius:16px;border:1px solid var(--line)"></i>Record<small>16 px</small></div>
+          <div><i style="border-radius:999px;border:1px solid var(--line);height:32px;margin-top:16px"></i>Pill<small>full</small></div>
+        </div>
+      </div>
+      <div class="p s4">
+        <span class="label">Borders and elevation</span>
+        <div class="shapes">
+          <div><i style="border-radius:12px;border:1px solid var(--line)"></i>Line<small>1 px solid</small></div>
+          <div><i style="border-radius:12px;border:1.5px dashed #A9A59D"></i>Draft<small>1.5 px dashed</small></div>
+          <div><i style="border-radius:12px;border:2px solid var(--ink)"></i>Selected<small>2 px Ink</small></div>
+          <div><i style="border-radius:12px;background:#161616;box-shadow:0 18px 40px rgba(0,0,0,.18)"></i>Locked<small>the only shadow</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Buttons ================= -->
+  <section id="buttons" aria-labelledby="h-buttons">
+    <div class="board">
+      <div class="bar"><h2 id="h-buttons">Buttons</h2><span class="label">Default · hover · focus · disabled · loading · success</span></div>
+      <div class="p s12">
+        <div class="scroll">
+          <div class="matrix">
+            <span></span><span class="h">Default</span><span class="h">Hover</span><span class="h">Focus</span><span class="h">Disabled</span><span class="h">Loading</span>
+            <span class="rowh">Primary</span>
+            <button class="c-btn primary" type="button">Lock what I sent</button>
+            <button class="c-btn primary is-hover" type="button">Lock what I sent</button>
+            <button class="c-btn primary is-focus" type="button">Lock what I sent</button>
+            <button class="c-btn primary" type="button" disabled>Lock what I sent</button>
+            <button class="c-btn primary" type="button" aria-busy="true"><span class="spin" aria-hidden="true"></span>Locking…</button>
+            <span class="rowh">Secondary</span>
+            <button class="c-btn secondary" type="button">View packet</button>
+            <button class="c-btn secondary is-hover" type="button">View packet</button>
+            <button class="c-btn secondary is-focus" type="button">View packet</button>
+            <button class="c-btn secondary" type="button" disabled>View packet</button>
+            <button class="c-btn secondary" type="button" aria-busy="true"><span class="spin" aria-hidden="true"></span>Opening…</button>
+            <span class="rowh">Quiet</span>
+            <button class="c-btn quiet" type="button">Undo</button>
+            <button class="c-btn quiet is-hover" type="button">Undo</button>
+            <button class="c-btn quiet is-focus" type="button">Undo</button>
+            <button class="c-btn quiet" type="button" disabled>Undo</button>
+            <span class="muted" style="font-size:12px">Not used</span>
+          </div>
+        </div>
+      </div>
+      <div class="p s6">
+        <span class="label">Success · try it</span>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <button class="c-btn primary" type="button" id="demo-lock">Lock what I sent</button>
+          <button class="c-btn quiet" type="button" id="demo-undo" hidden>Undo</button>
+        </div>
+        <p class="note">Default, then loading, then success. Undo is the recovery path.</p>
+      </div>
+      <div class="p s6">
+        <span class="label">Rules</span>
+        <p class="note">One primary button per screen. Labels say what happens: “Lock what I sent”, not “Confirm”. A disabled button always sits next to the reason it’s disabled.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Inputs ================= -->
+  <section id="inputs" aria-labelledby="h-inputs">
+    <div class="board">
+      <div class="bar"><h2 id="h-inputs">Inputs</h2><span class="label">Default · focus · success · error · disabled · selected</span></div>
+      <div class="p s12">
+        <span class="label">Text field</span>
+        <div class="spec">
+          <div><label class="c-field"><span>Default</span><input class="c-input" id="in-default" type="text" placeholder="What did you lead with?"></label></div>
+          <div><label class="c-field"><span>Focus</span><input class="c-input is-focus" id="in-focus" type="text" value="Led with access"></label></div>
+          <div><label class="c-field"><span>Success</span><input class="c-input" id="in-ok" type="text" value="Led with accessibility"></label><span class="c-msg ok"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 8 3.5 3.5L13 5"/></svg>Saved</span></div>
+          <div><label class="c-field"><span>Error</span><input class="c-input" id="in-err" type="url" value="figma.com/careers/pm" aria-invalid="true" aria-describedby="in-err-msg"></label><span class="c-msg err" id="in-err-msg">Couldn’t read this page. Paste the description and we’ll keep it.</span></div>
+          <div><label class="c-field"><span>Disabled</span><input class="c-input" id="in-dis" type="text" value="Locked Oct 3" disabled></label><span class="c-msg">Locked records can’t be edited.</span></div>
+        </div>
+      </div>
+      <div class="p s4">
+        <span class="label">Search</span>
+        <div class="c-search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m13.5 13.5-3-3"/></svg><input class="c-input" id="in-search" type="search" placeholder="Search company or role" aria-label="Search company or role"></div>
+        <p class="note">Quick Recall starts here.</p>
+      </div>
+      <div class="p s4">
+        <span class="label">Checkbox</span>
+        <label class="c-check"><input type="checkbox" id="cb-off">Not selected</label>
+        <label class="c-check"><input type="checkbox" id="cb-on" checked>Selected</label>
+        <label class="c-check"><input type="checkbox" id="cb-dis" disabled>Disabled</label>
+      </div>
+      <div class="p s4">
+        <span class="label">Résumé version · selected</span>
+        <div class="c-choice" id="choice">
+          <button type="button" aria-pressed="true">PM v4</button>
+          <button type="button" aria-pressed="false">PM v3</button>
+          <button type="button" aria-pressed="false">Research v2</button>
+          <button type="button" disabled>Archived v1</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Cards ================= -->
+  <section id="cards" aria-labelledby="h-cards">
+    <div class="board">
+      <div class="bar"><h2 id="h-cards">Cards</h2><span class="label">Default · selected · draft · locked · loading · disabled</span></div>
+      <div class="p s12">
+        <div class="spec">
+          <div><span class="label">Default</span><div class="c-card"><span class="k">Résumé</span><span class="co">PM · v3</span><span>Base résumé</span><span class="muted">Updated Sep 28</span></div></div>
+          <div><span class="label">Selected</span><div class="c-card selected"><span class="k">Résumé</span><span class="co">PM · v4</span><span>Accessible Editor first</span><span class="muted">Updated Oct 2</span></div></div>
+          <div><span class="label">Draft · unconfirmed</span><div class="c-card draft"><span class="k">Draft</span><span class="co">Asana</span><span>Product Operations Intern</span><span class="u">Ops résumé · v1?</span></div></div>
+          <div><span class="label">Locked · success</span><div class="c-card locked"><span class="k"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>Locked</span><span class="co">Figma</span><span>Product Management Intern</span><span>PM résumé · v4</span></div></div>
+          <div><span class="label">Loading</span><div class="c-card" aria-busy="true" aria-label="Loading record"><div class="sk" style="width:40%"></div><div class="sk" style="width:70%;height:22px;margin-block:4px"></div><div class="sk" style="width:85%"></div><div class="sk" style="width:55%"></div></div></div>
+          <div><span class="label">Disabled · closed</span><div class="c-card disabled"><span class="k">Closed</span><span class="co">Retool</span><span>Product Manager Intern</span><span>Withdrawn Nov 9</span></div></div>
+        </div>
+      </div>
+      <div class="p s12">
+        <p class="note">Light and dashed means still editable. Dark and solid means it is what was sent. The locked record is the only card with a shadow and the larger radius.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Navigation ================= -->
+  <section id="navigation" aria-labelledby="h-nav">
+    <div class="board">
+      <div class="bar"><h2 id="h-nav">Navigation</h2><span class="label">Default · hover · selected · disabled</span></div>
+      <div class="p s4">
+        <span class="label">Sidebar</span>
+        <div class="c-side">
+          <a href="#navigation" aria-current="page">Workspace</a>
+          <a href="#navigation">Quick Recall</a>
+          <a href="#navigation">Inbox <small>1</small></a>
+          <a href="#navigation" aria-disabled="true" tabindex="-1">Prep calendar</a>
+        </div>
+      </div>
+      <div class="p s8">
+        <span class="label">Stage filter</span>
+        <div class="c-tabs" role="tablist" aria-label="Stage" id="tabs">
+          <button type="button" role="tab" aria-selected="true">All · 24</button>
+          <button type="button" role="tab" aria-selected="false">Submitted · 8</button>
+          <button type="button" role="tab" aria-selected="false">Interviewing · 5</button>
+          <button type="button" role="tab" aria-selected="false">Results · 3</button>
+          <button type="button" role="tab" aria-selected="false" disabled>Archived · 0</button>
+        </div>
+        <span class="label" style="margin-top:8px">Save steps</span>
+        <div class="c-steps">
+          <div class="done">Role ✓</div><div class="done">Materials ✓</div><div class="now">Your angle</div><div>Save packet</div>
+        </div>
+        <span class="label" style="margin-top:8px">Pagination</span>
+        <div class="c-pages" id="pages">
+          <button type="button" disabled aria-label="Previous page">‹</button>
+          <button type="button" aria-current="page">1</button>
+          <button type="button">2</button>
+          <button type="button">3</button>
+          <button type="button" aria-label="Next page">›</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Feedback ================= -->
+  <section id="feedback" aria-labelledby="h-feedback">
+    <div class="board">
+      <div class="bar"><h2 id="h-feedback">Feedback</h2><span class="label">Status · success · error and recovery · loading · empty</span></div>
+      <div class="p s6">
+        <span class="label">Stage pills</span>
+        <div class="c-pills">
+          <span class="c-pill" style="background:#E4E1DA">Submitted</span>
+          <span class="c-pill" style="background:#E4E1DA">Screening</span>
+          <span class="c-pill" style="background:#DCD6F7">Interviewing</span>
+          <span class="c-pill" style="background:#F6E3C8">Awaiting decision</span>
+          <span class="c-pill" style="background:#D3EEDC">Offer</span>
+          <span class="c-pill" style="background:#EAEAEA">Closed</span>
+        </div>
+        <p class="note">Every pill carries a text label, so stage never depends on color alone.</p>
+      </div>
+      <div class="p s6">
+        <span class="label">AI suggestion</span>
+        <div class="c-ai" id="ai"><span class="tag">AI</span><span id="ai-text">Suggested: PM résumé · v4</span><button class="c-btn primary" type="button" data-ai="use">Use this</button><button class="c-btn secondary" type="button" data-ai="other">Choose another</button></div>
+        <p class="note">Always labeled, always dismissible. Nothing is applied until the student chooses.</p>
+      </div>
+      <div class="p s4">
+        <span class="label">Success</span>
+        <div class="c-banner ok" role="status"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 8 3.5 3.5L13 5"/></svg><div class="body"><span>Saved exactly as you sent it · Oct 3, 10:42 PM</span><button class="c-btn quiet" type="button" style="padding:0">Undo</button></div></div>
+      </div>
+      <div class="p s4">
+        <span class="label">Error and recovery</span>
+        <div class="c-banner err" role="alert"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 5v3.5M8 11h.01"/></svg><div class="body"><span>Couldn’t read this page. Paste the description and we’ll keep it.</span><button class="c-btn secondary" type="button">Paste description</button></div></div>
+      </div>
+      <div class="p s4">
+        <span class="label">Notice</span>
+        <div class="c-banner info" role="status"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 2h5l3 3v9H4z"/><path d="M9 2v3h3"/></svg><div class="body"><span>Figma removed this posting. Your copy is safe.</span><button class="c-btn quiet" type="button" style="padding:0">Open saved posting</button></div></div>
+      </div>
+      <div class="p s6">
+        <span class="label">Loading</span>
+        <div class="c-loading" role="status"><span class="spin" aria-hidden="true"></span>Reading the posting…</div>
+        <p class="note">Short waits get the spinner with a sentence. Whole records get the skeleton card.</p>
+      </div>
+      <div class="p s6">
+        <span class="label">Empty</span>
+        <div class="c-empty"><h3>No records yet</h3><p class="muted" style="font-size:13.5px">Save your next application and it will be here when someone calls.</p><button class="c-btn primary" type="button">Save an application</button></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>ApplySpace · Team 10 · IDSN 523 Digital Product Design</span>
+    <a href="index.html">Back to FP2 ↗</a>
+  </footer>
+</main>
+
+<script>
+// Success demo: default -> loading -> success, with Undo
+const lock = document.getElementById('demo-lock');
+const undo = document.getElementById('demo-undo');
+const CHECK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 8 3.5 3.5L13 5"/></svg>';
+lock.addEventListener('click', () => {
+  if (lock.dataset.done) return;
+  lock.setAttribute('aria-busy', 'true');
+  lock.innerHTML = '<span class="spin" aria-hidden="true"></span>Locking…';
+  setTimeout(() => {
+    lock.removeAttribute('aria-busy');
+    lock.dataset.done = '1';
+    lock.innerHTML = CHECK + 'Locked';
+    undo.hidden = false;
+  }, 900);
+});
+undo.addEventListener('click', () => {
+  delete lock.dataset.done;
+  lock.textContent = 'Lock what I sent';
+  undo.hidden = true;
+});
+
+// Single-select groups
+const single = (root, attr) => root.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled || b.hasAttribute('aria-label')) return;
+  root.querySelectorAll('button').forEach(x => { if (x.hasAttribute(attr)) x.setAttribute(attr, 'false'); });
+  b.setAttribute(attr, attr === 'aria-current' ? 'page' : 'true');
+});
+single(document.getElementById('choice'), 'aria-pressed');
+single(document.getElementById('tabs'), 'aria-selected');
+document.getElementById('pages').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled || b.hasAttribute('aria-label')) return;
+  document.querySelectorAll('#pages button').forEach(x => x.removeAttribute('aria-current'));
+  b.setAttribute('aria-current', 'page');
+});
+
+// AI suggestion: the student decides
+document.getElementById('ai').addEventListener('click', e => {
+  const b = e.target.closest('[data-ai]'); if (!b) return;
+  document.getElementById('ai-text').textContent = b.dataset.ai === 'use' ? 'You chose PM résumé · v4' : 'Pick a version above';
+});
+</script>
+</body>
+</html>
