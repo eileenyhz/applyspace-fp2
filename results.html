@@ -53,14 +53,14 @@ table.wide { min-width: 900px; font-size: 13px; } table.wide td { white-space: n
   <header style="display:flex;flex-direction:column;gap:10px">
     <span class="label">ApplySpace · Usability test · Team 8</span>
     <h1>Results</h1>
-    <p class="muted">Paste every results code you received, in any order, with anything around them. Nothing leaves this page.</p>
+    <p class="muted" id="how">Paste every results code you received, in any order, with anything around them. A whole column copied from the form’s response sheet works too. Nothing leaves this page.</p>
     <textarea id="in" placeholder="AS2z.…" aria-label="Results codes"></textarea>
     <div class="row"><button class="btn" id="go">Read codes</button><button class="btn sec" id="csv" hidden>Copy as CSV</button><span class="muted" id="msg"></span></div>
   </header>
   <div id="out" hidden style="display:flex;flex-direction:column;gap:36px">
     <section><h2>Saving: version A against version B</h2><div class="board" id="ab-cards"></div><div class="scroll"><table id="ab-tbl"></table></div>
       <p class="note">Everyone saved twice: once with A, the app's current four steps, and once with B, the one sheet. Half started with A and half with B. With a group this small, read differences as a lean, not proof.</p></section>
-    <section><h2>The recruiter call</h2><div class="board" id="rc-cards"></div><div class="scroll"><table id="rc-tbl"></table></div>
+    <section><h2>Getting ready for the call</h2><div class="board" id="rc-cards"></div><div class="scroll"><table id="rc-tbl"></table></div>
       <p class="note">Half saw the current record. Half saw the record that opens with quick notes.</p></section>
     <section><h2>What we thought, against what happened</h2><div class="scroll"><table id="hyp"></table></div></section>
     <section><h2>In their words</h2><div class="quotes" id="quotes"></div></section>
@@ -70,7 +70,9 @@ table.wide { min-width: 900px; font-size: 13px; } table.wide td { white-space: n
 </div>
 
 <script>
-const KEY = 'applyspace-results-v3';
+const KEY = 'applyspace-results-v4';
+// The published CSV link of the form's response sheet. When set, results load by themselves each time this page opens.
+const SHEET = '';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const bytesOf = b64 => Uint8Array.from(atob(b64.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
@@ -86,7 +88,7 @@ const f1 = x => x == null ? '–' : (Math.round(x * 10) / 10).toString();
 const sec = x => x == null ? '–' : f1(x) + 's';
 const of = (k, n) => n ? `${k} of ${n}` : '–';
 const WHO = { ug: 'Undergrad', grad: 'Grad', rg: 'Recent grad', other: 'Other' };
-const FIRST = w => !w ? 'Nothing' : w === 'c:nav:recall' ? 'Quick Recall' : w === 'search' ? 'Searched Applications' : w.startsWith('c:open-file') ? 'Opened a row in Applications' : w.startsWith('c:page') ? 'Paged through Applications' : w.startsWith('c:nav:') ? 'Another section' : 'Other';
+const FIRST = w => !w ? 'Nothing' : w === 'c:nav:recall' ? 'Quick Recall' : w === 'tab:job' ? 'The job site' : w === 'search' ? 'Searched Applications' : w.startsWith('c:open-file') ? 'Opened a row in Applications' : w.startsWith('c:page') ? 'Paged through Applications' : w.startsWith('c:nav:') ? 'Another section' : 'Other';
 const right3 = c => c ? (c.resume === 'pm4') + (c.proj === 'ae') + (c.team === 'ea') : 0;
 const recallOk = t => t && t.resume === 'pm4' && t.proj === 'ae';
 const postOk = t => t && t.team === 'ea' && t.loc === 'sf3';
@@ -94,13 +96,15 @@ const save = (r, v) => [r.s1, r.s2].find(t => t && t.ab === v);
 let rows = [], live = [], old = 0;
 
 async function read() {
-  const found = $('in').value.match(/AS(1|2|2z)\.[A-Za-z0-9_-]+/g) || [];
+  let text = $('in').value, sheet = '';
+  if (SHEET) { try { text += '\n' + await (await fetch(SHEET, { cache: 'no-store' })).text(); sheet = ' Loaded from the response sheet.'; } catch (e) { sheet = ' The response sheet could not be reached.'; } }
+  const found = text.match(/AS(1|2|2z)\.[A-Za-z0-9_-]+/g) || [];
   const seen = new Map(); let bad = 0;
   for (const c of found) { try { const d = await decode(c); if (d && d.id) seen.set(d.id, d); } catch (e) { bad++; } }
   const all = [...seen.values()];
-  rows = all.filter(d => d.v === 3 && d.s1).sort((a, b) => (a.t0 || '').localeCompare(b.t0 || ''));
-  live = all.filter(d => d.v === 1); old = all.filter(d => d.v === 2).length;
-  $('msg').textContent = all.length ? `${rows.length} tracked run${rows.length === 1 ? '' : 's'}, ${live.length} live session${live.length === 1 ? '' : 's'}${old ? `, ${old} from an older test version left out` : ''}${bad ? `, ${bad} unreadable` : ''}.` : 'No results codes found. A code starts with AS2z. or AS1.';
+  rows = all.filter(d => d.v === 4 && d.s1).sort((a, b) => (a.t0 || '').localeCompare(b.t0 || ''));
+  live = all.filter(d => d.v === 1); old = all.filter(d => d.v === 2 || d.v === 3).length;
+  $('msg').textContent = all.length ? `${rows.length} tracked run${rows.length === 1 ? '' : 's'}, ${live.length} live session${live.length === 1 ? '' : 's'}${old ? `, ${old} from an older test version left out` : ''}${bad ? `, ${bad} unreadable` : ''}.` + sheet : 'No results codes found. A code starts with AS2z. or AS1.' + sheet;
   $('out').hidden = !(rows.length || live.length); $('csv').hidden = !rows.length;
   try { localStorage.setItem(KEY, $('in').value); } catch (e) {}
   if (rows.length || live.length) draw();
@@ -122,10 +126,11 @@ function draw() {
     card(`${bFaster}/${both.length}`, 'people were faster with B', `Prefer B: ${pf('B')} · prefer A: ${pf('A')} · no preference: ${pf('none')}`, 's4');
   const line = (label, fn) => `<tr><td>${label}</td><td class="num">${fn(a)}</td><td class="num">${fn(b)}</td></tr>`;
   $('ab-tbl').innerHTML = `<tr><th>Measure</th><th>A · current four steps</th><th>B · one sheet</th></tr>` +
-    line('Pressed Done (the rest pressed “I’m stuck”)', g => of(cnt(g, t => t.out === 'done'), g.length)) +
+    line('Pressed “I’ve saved it” (the rest pressed “I’m stuck”)', g => of(cnt(g, t => t.out === 'done'), g.length)) +
     line('Record was locked when they stopped', g => of(cnt(g, t => t.locked), g.length)) +
     line('Median time until the record locked', g => sec(median(g.map(t => t.tl)))) +
     line('Median clicks', g => f1(median(g.map(t => t.clicks)))) +
+    line('Copied the job description on the job site', g => of(cnt(g, t => t.copied), g.length)) +
     line('Saved the posting', g => of(cnt(g, t => t.posting), g.length)) +
     line('Locked the right résumé', g => of(cnt(g, t => t.right), g.length)) +
     line('Wrote why', g => of(cnt(g, t => t.why > 0), g.length)) +
@@ -137,43 +142,43 @@ function draw() {
   const c = rows.filter(r => r.c), cA = c.filter(r => r.c.rv === 'A'), cB = c.filter(r => r.c.rv === 'B');
   const cDone = g => median(g.filter(r => r.c.out === 'done').map(r => r.c.s));
   const firsts = {}; c.forEach(r => { const k = FIRST(r.c.first); firsts[k] = (firsts[k] || 0) + 1; });
-  $('rc-cards').innerHTML = card(sec(cDone(c)), 'median time to the answers', `${cnt(c, r => r.c.out === 'done' && r.c.s <= 15)} of ${c.length} within 15s`) +
+  $('rc-cards').innerHTML = card(sec(cDone(c)), 'median time to get ready', `${cnt(c, r => r.c.out === 'done' && r.c.s <= 15)} of ${c.length} within 15s`) +
     card(`${cnt(c, r => right3(r.c) === 3)}/${c.length}`, 'got all three right', 'résumé, project, team') +
     card(`${cnt(c, r => r.c.wrongFirst === true)}/${c.length}`, 'opened the wrong record first', 'two Figma records, two PM intern roles') +
-    card(`${cnt(c, r => r.c.prep)}/${c.length}`, 'reached for interview prep', 'clicked “Interview prep pack” or “Interview brief” during the call') +
+    card(`${cnt(c, r => r.c.prep)}/${c.length}`, 'reached for interview prep', 'clicked “Interview prep pack” or “Interview brief”') +
     `<div class="p s6"><span class="label">Where they went first</span><span>${Object.entries(firsts).sort((x, y) => y[1] - x[1]).map(([k, v]) => `${esc(k)}: <b style="font-size:22px">${v}</b>`).join(' &nbsp;·&nbsp; ') || '–'}</span></div>` +
-    `<div class="p s6"><span class="label">Trust</span><span>Would trust it during a real call: <b style="font-size:22px">${f1(mean(rows.map(r => r.end?.trust)))}</b> of 5</span></div>`;
+    `<div class="p s6"><span class="label">How sure they were</span><span>Sure of their answers: <b style="font-size:22px">${f1(mean(c.map(r => r.c.conf)))}</b> of 5 &nbsp;·&nbsp; Went to the job site, where the posting was gone: <b style="font-size:22px">${cnt(c, r => r.c.site)}</b></span></div>`;
   const rline = (label, fn) => `<tr><td>${label}</td><td class="num">${fn(cA)}</td><td class="num">${fn(cB)}</td></tr>`;
   $('rc-tbl').innerHTML = `<tr><th>Measure</th><th>A · current record</th><th>B · quick notes</th></tr>` +
-    rline('People', g => g.length) + rline('Median time to the answers', g => sec(cDone(g))) + rline('Within 15 seconds', g => of(cnt(g, r => r.c.out === 'done' && r.c.s <= 15), g.length)) +
-    rline('All three right', g => of(cnt(g, r => right3(r.c) === 3), g.length)) + rline('Confidence in the answers, 1 to 5', g => f1(mean(g.map(r => r.c.conf)))) + rline('Opened the saved posting', g => of(cnt(g, r => r.c.vp), g.length)) + rline('Reached for interview prep', g => of(cnt(g, r => r.c.prep), g.length));
+    rline('People', g => g.length) + rline('Median time to get ready', g => sec(cDone(g))) + rline('Within 15 seconds', g => of(cnt(g, r => r.c.out === 'done' && r.c.s <= 15), g.length)) +
+    rline('All three right', g => of(cnt(g, r => right3(r.c) === 3), g.length)) + rline('How sure, 1 to 5', g => f1(mean(g.map(r => r.c.conf)))) + rline('Opened the saved posting', g => of(cnt(g, r => r.c.vp), g.length)) + rline('Reached for interview prep', g => of(cnt(g, r => r.c.prep), g.length));
 
   // ---- what we thought ----
   const h = (think, measure, result) => `<tr><td style="width:34%">${think}</td><td style="width:33%" class="muted">${measure}</td><td>${result}</td></tr>`;
   const bRisk = b.filter(t => t.defWrong && t.locked);
   $('hyp').innerHTML = `<tr><th>We thought</th><th>How we checked</th><th>What happened</th></tr>` +
     h('Saving takes too long: about a dozen actions across four screens.', 'Time and clicks, A against B, with a 60s target.', `A: median ${sec(tDone(a))}, ${f1(median(a.map(t => t.clicks)))} clicks, ${of(cnt(a, t => t.out === 'done' && t.s <= 60), a.length)} within 60s. B: median ${sec(tDone(b))}, ${f1(median(b.map(t => t.clicks)))} clicks.`) +
-    h('People stop before the record is locked, thinking “Save application” was the end.', 'Version A: was the record locked when they pressed Done?', `${of(cnt(a, t => t.out === 'done' && !t.locked), cnt(a, t => t.out === 'done'))} stopped with it unlocked. B: ${of(cnt(b, t => t.out === 'done' && !t.locked), cnt(b, t => t.out === 'done'))}.`) +
+    h('People stop before the record is locked, thinking “Save application” was the end.', 'Version A: was the record locked when they pressed “I’ve saved it”?', `${of(cnt(a, t => t.out === 'done' && !t.locked), cnt(a, t => t.out === 'done'))} stopped with it unlocked. B: ${of(cnt(b, t => t.out === 'done' && !t.locked), cnt(b, t => t.out === 'done'))}.`) +
     h('Two ways to start cause a wrong turn.', 'Version A: first button pressed.', `${of(cnt(a, t => t.entry === 'later'), a.length)} started with “Save a job for later”.`) +
     h('The posting gets skipped because it is a separate, optional step.', 'Posting saved, A against B.', `A: ${of(cnt(a, t => t.posting), a.length)}. B: ${of(cnt(b, t => t.posting), b.length)}.`) +
     h('On a call, people don’t go to Quick Recall first.', 'First place they went in the call task.', `${of(cnt(c, r => r.c.first !== 'c:nav:recall'), c.length)} went somewhere else first.`) +
     h('Two applications at one company get mixed up.', 'First record opened; answers.', `${of(cnt(c, r => r.c.wrongFirst === true), c.length)} opened the wrong one first. ${of(cnt(c, r => r.c.resume !== 'pm4'), c.length)} named the wrong résumé.`) +
     h('On a call, people want a few bullet notes, not a full record.', 'Call time and accuracy by record design; clicks on interview prep.', `Current record: median ${sec(cDone(cA))}, ${of(cnt(cA, r => right3(r.c) === 3), cA.length)} all right. Quick notes: median ${sec(cDone(cB))}, ${of(cnt(cB, r => right3(r.c) === 3), cB.length)} all right. ${of(cnt(c, r => r.c.prep), c.length)} reached for interview prep.`) +
-    h('A saved résumé isn’t understood as frozen.', 'Question: after uploading a newer résumé, which one does the application show?', `${of(cnt(rows, r => r.end && r.end.frozen !== 'old'), cnt(rows, r => r.end))} got it wrong or weren’t sure.`) +
+    h('“As submitted” isn’t read as frozen.', 'Live sessions only: what they say it means, unprompted.', live.length ? `${cnt(live, r => r.view?.meaning)} of ${live.length} answered. Their words are below.` : 'No live sessions read yet.') +
     h('Risk of version B: the pre-selected résumé gets locked by mistake.', 'B pre-selects the last-used résumé, which was the wrong one for each task.', `${of(cnt(bRisk, t => !t.right), bRisk.length)} locked the pre-selected résumé. With A: ${of(cnt(a, t => t.locked && !t.right), cnt(a, t => t.locked))} locked a wrong one.`);
 
   // ---- quotes ----
   const qs = [];
-  rows.forEach(r => [['Why that way of saving', r.s2?.pwhy], ['Confusing', r.end?.confusing]].forEach(([k, v]) => { if (v) qs.push(`<div><span class="muted" style="font-size:12.5px">${esc(r.p || r.id)} · ${k}</span><q>${esc(v)}</q></div>`); }));
+  rows.forEach(r => [['Stuck on the first save', r.s1?.stuckwhy], ['Stuck on the second save', r.s2?.stuckwhy], ['Why that way of saving', r.s2?.pwhy], ['Confusing', r.end?.confusing]].forEach(([k, v]) => { if (v) qs.push(`<div><span class="muted" style="font-size:12.5px">${esc(r.p || r.id)} · ${k}</span><q>${esc(v)}</q></div>`); }));
   live.forEach(r => [['“As submitted” means', r.view?.meaning], ['Why', r.view?.why], ['Most confusing', r.view?.confusing]].forEach(([k, v]) => { if (v) qs.push(`<div><span class="muted" style="font-size:12.5px">${esc(r.p || r.id)} · live · ${k}</span><q>${esc(v)}</q></div>`); }));
   $('quotes').innerHTML = qs.join('') || '<p class="muted" style="padding-top:10px">No written answers yet.</p>';
 
   // ---- per participant ----
   const tm = t => !t ? '–' : t.out === 'stuck' ? tag(false, 'stuck ' + sec(t.s)) : sec(t.s);
   const sv = t => !t ? '<td>–</td><td>–</td><td>–</td>' : `<td>${tm(t)}</td><td>${t.clicks}</td><td>${tag(t.right, t.right ? 'right résumé' : t.locked ? 'wrong résumé' : 'not locked')}</td>`;
-  $('tbl').innerHTML = `<tr><th>Who</th><th>Order</th><th>Profile</th><th>Apps</th><th>A time</th><th>A clicks</th><th>A result</th><th>B time</th><th>B clicks</th><th>B result</th><th>Prefers</th><th>Record</th><th>Call</th><th>First went to</th><th>Answers</th><th>Trust</th></tr>` +
+  $('tbl').innerHTML = `<tr><th>Who</th><th>Order</th><th>Profile</th><th>Apps</th><th>A time</th><th>A clicks</th><th>A result</th><th>B time</th><th>B clicks</th><th>B result</th><th>Prefers</th><th>Record</th><th>Call</th><th>First went to</th><th>Answers</th><th>Sure</th></tr>` +
     rows.map(r => `<tr><td>${esc(r.p || r.id)}</td><td>${esc(r.order)}</td><td>${esc(WHO[r.end?.who] || '–')}</td><td>${esc(r.end?.apps || '–')}</td>${sv(save(r, 'A'))}${sv(save(r, 'B'))}<td>${esc(r.s2?.pref || '–')}</td>
-      <td>${r.c ? (r.c.rv === 'B' ? 'Quick notes' : 'Current') : '–'}</td><td>${tm(r.c)}</td><td>${r.c ? esc(FIRST(r.c.first)) : '–'}</td><td>${r.c ? tag(right3(r.c) === 3, right3(r.c) + ' of 3') : '–'}</td><td>${r.end?.trust ?? '–'}</td></tr>`).join('');
+      <td>${r.c ? (r.c.rv === 'B' ? 'Quick notes' : 'Current') : '–'}</td><td>${tm(r.c)}</td><td>${r.c ? esc(FIRST(r.c.first)) : '–'}</td><td>${r.c ? tag(right3(r.c) === 3, right3(r.c) + ' of 3') : '–'}</td><td>${r.c?.conf ?? '–'}</td></tr>`).join('');
 
   // ---- live sessions on the full app ----
   $('sec-live').hidden = !live.length;
@@ -185,15 +190,16 @@ function draw() {
 
 $('go').onclick = read;
 $('csv').onclick = async () => {
-  const head = ['id', 'participant', 'order', 'record_design', 'profile', 'apps', 'a_s', 'a_out', 'a_clicks', 'a_locked', 'a_right_resume', 'a_posting', 'a_entry', 'a_ease', 'b_s', 'b_out', 'b_clicks', 'b_locked', 'b_right_resume', 'b_posting', 'b_ease', 'prefers', 'pref_why', 'call_s', 'call_out', 'call_first', 'call_wrong_first', 'call_right_of_3', 'call_prep_click', 'frozen', 'trust', 'confusing'];
+  const head = ['id', 'participant', 'order', 'record_design', 'profile', 'apps', 'a_s', 'a_out', 'a_clicks', 'a_locked', 'a_right_resume', 'a_posting', 'a_copied_jd', 'a_entry', 'a_ease', 'b_s', 'b_out', 'b_clicks', 'b_locked', 'b_right_resume', 'b_posting', 'b_copied_jd', 'b_ease', 'prefers', 'pref_why', 'call_s', 'call_out', 'call_first', 'call_wrong_first', 'call_right_of_3', 'call_prep_click', 'call_job_site', 'call_sure', 'stuck_why', 'confusing'];
   const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const lines = rows.map(r => { const A = save(r, 'A') || {}, B = save(r, 'B') || {}, c = r.c || {};
-    return [r.id, r.p, r.order, r.rv, r.end?.who, r.end?.apps, A.s, A.out, A.clicks, A.locked, A.right, A.posting, A.entry, A.ease, B.s, B.out, B.clicks, B.locked, B.right, B.posting, B.ease, r.s2?.pref, r.s2?.pwhy, c.s, c.out, c.first, c.wrongFirst, r.c ? right3(r.c) : '', c.prep, r.end?.frozen, r.end?.trust, r.end?.confusing].map(q).join(','); });
+    return [r.id, r.p, r.order, r.rv, r.end?.who, r.end?.apps, A.s, A.out, A.clicks, A.locked, A.right, A.posting, A.copied, A.entry, A.ease, B.s, B.out, B.clicks, B.locked, B.right, B.posting, B.copied, B.ease, r.s2?.pref, r.s2?.pwhy, c.s, c.out, c.first, c.wrongFirst, r.c ? right3(r.c) : '', c.prep, c.site, c.conf, [r.s1?.stuckwhy, r.s2?.stuckwhy].filter(Boolean).join(' / '), r.end?.confusing].map(q).join(','); });
   const csv = [head.join(','), ...lines].join('\n');
   try { await navigator.clipboard.writeText(csv); $('msg').textContent = 'CSV copied. Paste it into a spreadsheet.'; }
   catch (e) { $('in').value = csv; $('in').select(); $('msg').textContent = 'Copy blocked. The CSV is in the box above: copy it from there.'; }
 };
-try { const saved = localStorage.getItem(KEY); if (saved) { $('in').value = saved; read(); } } catch (e) {}
+try { const saved = localStorage.getItem(KEY); if (saved) $('in').value = saved; if (saved || SHEET) read(); } catch (e) {}
+if (SHEET) $('how').textContent = 'Results load from the form’s response sheet each time this page opens. You can still paste codes below.';
 </script>
 </body>
 </html>
