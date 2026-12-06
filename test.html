@@ -195,7 +195,7 @@ button.tr:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 
 <script>
 // ---------- configuration ----------
-const KEY = 'applyspace-slice-v3';
+const KEY = 'applyspace-slice-v4';   // bump on every change to the flow, so nobody resumes an older version
 const Q = new URLSearchParams(location.search);
 const PCODE = (Q.get('p') || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 12);   // ?p=P1 marks a moderated run
 const FORCE = (Q.get('v') || '').toUpperCase();     // ?v=A or ?v=B: which way of saving comes first
@@ -277,9 +277,13 @@ const coin = () => Math.random() < .5;
 const fresh = () => ({ v: 3, id: rid(), p: PCODE, order: FORCE === 'A' ? 'AB' : FORCE === 'B' ? 'BA' : (coin() ? 'AB' : 'BA'), rv: FORCE_R === 'A' || FORCE_R === 'B' ? FORCE_R : (coin() ? 'A' : 'B'),
   started: new Date().toISOString(), step: 0, phase: 'read', d: {}, log: {}, app: { recs: seedRecs(), view: ['apps'], q: '', page: 0, draft: {}, n: 0 } });
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const save = () => { S.touched = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 let S = load();
 if (!S || S.v !== 3 || Q.get('reset') === '1' || (PCODE && S.p !== PCODE) || ((FORCE || FORCE_R) && S.step === 0)) S = fresh();
+// A visit left for over an hour starts again from the top.
+if (S.step > 0 && Date.now() - (S.touched || 0) > 3600e3) S = fresh();
+// The page never reopens in the middle of a task. A reload goes back to that task's scenario and the task starts over.
+if (S.run) { const k = S.run.key; S.d.reloads = (S.d.reloads || 0) + 1; delete S.log[k]; S.app.recs = S.app.recs.filter(r => r.made !== k); S.run = null; S.phase = 'read'; save(); }
 
 // ---------- helpers ----------
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -572,26 +576,41 @@ const ask = (key, title, html, required, collect) => ({ render() {
 } });
 
 const STEPS = [
+  // 1. Intro and consent
   { render() {
     card.innerHTML = `<span class="label">5 minutes · no sign-up</span><h1>Help test ApplySpace</h1>
-      <div class="story"><div><b>1</b>You apply to dozens of jobs, each with a slightly different résumé.</div><div><b>2</b>Weeks later, a recruiter calls about one of them.</div><div><b>3</b>Which résumé did they get? ApplySpace keeps the answer.</div></div>
-      <p>You’ll play <b>Alex</b>, a student with three résumés <span class="mini">PM v3</span><span class="mini">PM v4</span><span class="mini">Research v2</span> and 14 applications already saved in ApplySpace.</p>
-      ${factsList([['First', 'Save two applications Alex just sent'], ['Then', 'Answer a recruiter’s call']])}
-      <p class="muted small">It’s a prototype with made-up data, so you can’t break anything. We record your clicks, answers and task times, with no name. Pressing Start means you agree to take part.</p>
-      <div class="row"><button class="btn" id="n">Start</button></div>`;
+      <p>We’re a student team testing a prototype of ApplySpace, a tool that remembers which résumé you sent to which job.</p>
+      <p>You’ll save two job applications, then answer a pretend recruiter call. We’re testing the design, not you.</p>
+      <p class="muted small">We record your clicks, answers and task times. No name, and you can stop at any time.</p>
+      <div class="row"><button class="btn" id="n">I agree, let’s start</button></div>`;
     $('n').onclick = () => { S.d.w = innerWidth; next(); };
   } },
+  // 2. Alex's situation
+  { render() {
+    card.innerHTML = `<span class="label">The situation</span><h1>You are Alex</h1>
+      <div class="story"><div><b>1</b>Alex is applying to dozens of internships, each with a slightly different résumé.</div><div><b>2</b>Weeks later, a recruiter calls about one of them.</div><div><b>3</b>Which résumé did they get? Alex keeps the answer in ApplySpace.</div></div>
+      <p>Alex has three résumés <span class="mini">PM v3</span><span class="mini">PM v4</span><span class="mini">Research v2</span> and 14 applications already saved in ApplySpace.</p>
+      <p class="muted small">Everything here is made up, so you can’t break anything.</p>
+      <div class="row"><button class="btn" id="n">Continue</button></div>`;
+    $('n').onclick = next;
+  } },
+  // 3–6. Scenario, then the testing page, twice
   lab('s1'),
-  ask('s1', 'One question', scale('ease', 'How easy or hard was that?', 7, 'Very hard', 'Very easy'), ['ease'], () => ({ ease: +val('ease') })),
   lab('s2'),
-  ask('s2', 'Two questions', scale('ease', 'How easy or hard was that one?', 7, 'Very hard', 'Very easy') +
-    radio('pref', 'You saved two applications in two different ways. Which would you rather use every time?', [['first', 'The first way'], ['second', 'The second way'], ['none', 'No preference']]) + text('pwhy', 'Why? (optional)'),
-    ['ease', 'pref'], () => { const p = val('pref'); return { ease: +val('ease'), pref: p === 'none' ? 'none' : S.order[p === 'first' ? 0 : 1], pwhy: txt('pwhy') }; }),
+  { render() {
+    card.innerHTML = `<h2>About the two ways of saving</h2>` + scale('ease1', 'How easy or hard was the first way?', 7, 'Very hard', 'Very easy') + scale('ease2', 'How easy or hard was the second way?', 7, 'Very hard', 'Very easy') +
+      radio('pref', 'Which would you rather use every time?', [['first', 'The first way'], ['second', 'The second way'], ['none', 'No preference']]) + text('pwhy', 'Why? (optional)') + `<div class="row"><button class="btn" id="n">Continue</button></div>`;
+    $('n').onclick = () => { if (!need('ease1', 'ease2', 'pref')) return warn('Please answer the three questions to continue.');
+      const p = val('pref'); (S.d.s1 = S.d.s1 || {}).ease = +val('ease1');
+      Object.assign(S.d.s2 = S.d.s2 || {}, { ease: +val('ease2'), pref: p === 'none' ? 'none' : S.order[p === 'first' ? 0 : 1], pwhy: txt('pwhy') }); next(); };
+  } },
+  // 7–8. Scenario 3, then the testing page
   lab('c'),
   ask('c', 'What did you find?', radio('resume', 'Which résumé did you send for the Product Management Intern role?', [['pm4', 'PM · v4'], ['pm3', 'PM · v3'], ['res2', 'Research · v2'], ['ns', 'Not sure']]) +
     radio('proj', 'Which project did you highlight?', [['ae', 'Accessible Editor'], ['cts', 'Campus Transit Study'], ['bg', 'BuildGuide'], ['ns', 'Not sure']]) +
-    radio('team', 'Which team is the role on?', [['ea', 'Editor Accessibility'], ['fe', 'FigJam Education'], ['dm', 'Dev Mode'], ['ns', 'Not sure']]),
-    ['resume', 'proj', 'team'], () => ({ resume: val('resume'), proj: val('proj'), team: val('team') })),
+    radio('team', 'Which team is the role on?', [['ea', 'Editor Accessibility'], ['fe', 'FigJam Education'], ['dm', 'Dev Mode'], ['ns', 'Not sure']]) +
+    scale('conf', 'How confident are you in those answers?', 5, 'Guessing', 'Certain'),
+    ['resume', 'proj', 'team', 'conf'], () => ({ resume: val('resume'), proj: val('proj'), team: val('team'), conf: +val('conf') })),
   { render() {
     card.innerHTML = `<h2>Last, about you</h2>` +
       radio('who', 'You are', [['ug', 'Undergraduate'], ['grad', 'Graduate student'], ['rg', 'Recent graduate'], ['other', 'Other']]) +

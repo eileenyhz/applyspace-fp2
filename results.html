@@ -146,7 +146,7 @@ function draw() {
   const rline = (label, fn) => `<tr><td>${label}</td><td class="num">${fn(cA)}</td><td class="num">${fn(cB)}</td></tr>`;
   $('rc-tbl').innerHTML = `<tr><th>Measure</th><th>A · current record</th><th>B · quick notes</th></tr>` +
     rline('People', g => g.length) + rline('Median time to the answers', g => sec(cDone(g))) + rline('Within 15 seconds', g => of(cnt(g, r => r.c.out === 'done' && r.c.s <= 15), g.length)) +
-    rline('All three right', g => of(cnt(g, r => right3(r.c) === 3), g.length)) + rline('Opened the saved posting', g => of(cnt(g, r => r.c.vp), g.length)) + rline('Reached for interview prep', g => of(cnt(g, r => r.c.prep), g.length));
+    rline('All three right', g => of(cnt(g, r => right3(r.c) === 3), g.length)) + rline('Confidence in the answers, 1 to 5', g => f1(mean(g.map(r => r.c.conf)))) + rline('Opened the saved posting', g => of(cnt(g, r => r.c.vp), g.length)) + rline('Reached for interview prep', g => of(cnt(g, r => r.c.prep), g.length));
 
   // ---- what we thought ----
   const h = (think, measure, result) => `<tr><td style="width:34%">${think}</td><td style="width:33%" class="muted">${measure}</td><td>${result}</td></tr>`;
