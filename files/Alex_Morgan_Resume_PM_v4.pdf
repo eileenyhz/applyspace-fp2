@@ -1,0 +1,52 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 1288 >>
+stream
+BT /F2 24 Tf 64 740 Td (Alex Morgan) Tj ET
+BT /F1 11 Tf 64 709 Td (Product Management  |  Inclusive Design  |  Resume v4 \(PM\)) Tj ET
+BT /F1 10 Tf 64 691 Td (alex.morgan@example.edu  |  Los Angeles, CA  |  Sample resume for a class usability test) Tj ET
+BT /F2 11 Tf 64 664 Td (EDUCATION) Tj ET
+BT /F1 10.5 Tf 64 646 Td (MS Human-Computer Interaction, expected 2027) Tj ET
+BT /F1 10.5 Tf 64 628.5 Td (BS Computer Science, 2025) Tj ET
+BT /F2 11 Tf 64 601.0 Td (SELECTED PROJECTS) Tj ET
+BT /F2 10.5 Tf 64 583.0 Td (Accessible Editor) Tj ET
+BT /F1 10.5 Tf 64 565.5 Td (- Led an accessibility audit of a campus document editor and prioritized 12 fixes with design and engineering.) Tj ET
+BT /F1 10.5 Tf 64 548.0 Td (- Shipped keyboard navigation and clearer feedback, tested with 8 students who use screen readers.) Tj ET
+BT /F2 10.5 Tf 64 520.5 Td (BuildGuide) Tj ET
+BT /F1 10.5 Tf 64 503.0 Td (- Scoped the MVP of a PC-building guide, prototyped it and tested it with 3 users.) Tj ET
+BT /F2 10.5 Tf 64 475.5 Td (Community Link) Tj ET
+BT /F1 10.5 Tf 64 458.0 Td (- Evaluated a campus volunteering platform and wrote a 30-day roadmap from engagement metrics.) Tj ET
+BT /F2 11 Tf 64 430.5 Td (SKILLS) Tj ET
+BT /F1 10.5 Tf 64 412.5 Td (Python  |  Prototyping  |  User research  |  Figma) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000257 00000 n 
+0000001597 00000 n 
+0000001694 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+1796
+%%EOF

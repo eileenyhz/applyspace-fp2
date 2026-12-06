@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>ApplySpace · Session kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* A working document for the moderator: what to send, what to say, what to write down. */
+:root { --paper: #F5F3EF; --surface: #FFFFFF; --ink: #161616; --muted: #6B6B6B; --line: #D8D5CF; --soft: #E4E1DA;
+  --serif: "Instrument Serif", Georgia, serif; --sans: "Inter", -apple-system, Arial, sans-serif; color-scheme: light; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 15px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-underline-offset: 3px; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+p { margin: 0; }
+.label { font: 500 10.5px/1.4 var(--sans); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.muted { color: var(--muted); }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 max(20px, env(safe-area-inset-right, 0px)) 80px max(20px, env(safe-area-inset-left, 0px)); }
+.nav { position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); z-index: 5; display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter: blur(12px); box-shadow: 0 0 0 1px var(--line), 0 6px 24px rgba(0,0,0,.06); max-width: calc(100% - 24px); overflow-x: auto; scrollbar-width: none; }
+.nav a { white-space: nowrap; text-decoration: none; font-size: 13px; padding: 7px 12px; border-radius: 999px; color: var(--muted); }
+.nav a.brand { font: 400 16px/1 var(--serif); color: var(--ink); }
+header { padding: 104px 0 8px; display: flex; flex-direction: column; gap: 10px; }
+header h1 { font-size: clamp(48px, 8vw, 96px); line-height: .92; letter-spacing: -0.03em; }
+section { margin-top: 48px; }
+.board { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.p { background: var(--paper); padding: 26px; min-width: 0; display: flex; flex-direction: column; gap: 14px; grid-column: span 12; }
+.s4 { grid-column: span 4; } .s6 { grid-column: span 6; } .s8 { grid-column: span 8; }
+@media (max-width: 860px) { .board > * { grid-column: span 12 !important; } .p { padding: 20px 18px; } }
+.bar { grid-column: span 12; background: var(--paper); display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 10px 26px; flex-wrap: wrap; }
+.bar h2 { font-size: clamp(28px, 3.8vw, 40px); line-height: 1.05; }
+.big { font: 400 clamp(26px, 3vw, 34px)/1.15 var(--serif); }
+.link { font: 500 14px/1.4 ui-monospace, Menlo, monospace; word-break: break-all; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.msg { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; white-space: pre-wrap; font-size: 14.5px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn { font: 500 13px/1 var(--sans); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); cursor: pointer; text-decoration: none; display: inline-block; }
+.btn.sec { background: var(--surface); color: var(--ink); border-color: var(--line); }
+.btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 10px 14px 10px 0; border-top: 1px solid var(--line); vertical-align: top; }
+th { font: 500 10.5px/1.4 var(--sans); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); border-top: 1px solid var(--ink); }
+td.n { font: 400 26px/1 var(--serif); width: 2.5rem; }
+.scroll { overflow-x: auto; }
+.say { font: italic 400 18px/1.4 var(--serif); border-left: 2px solid var(--ink); padding-left: 14px; }
+ol.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+ol.steps > li { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 18px; padding: 16px 0; border-top: 1px solid var(--line); }
+ol.steps > li:first-child { border-top: 0; padding-top: 0; }
+ol.steps .t { font: 400 22px/1.1 var(--serif); }
+ol.steps .t small { display: block; font: 400 11.5px/1.4 var(--sans); color: var(--muted); margin-top: 3px; }
+ol.steps .b { display: flex; flex-direction: column; gap: 8px; }
+@media (max-width: 600px) { ol.steps > li { grid-template-columns: minmax(0, 1fr); gap: 6px; } }
+ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.blank td { height: 44px; }
+.note { font-size: 13px; color: var(--muted); }
+@media print { .nav, .btn { display: none !important; } header { padding-top: 0; } section { margin-top: 24px; break-inside: avoid; } body { background: #fff; } .p, .bar { background: #fff; } }
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Sections">
+  <a class="brand" href="#top">Session kit</a>
+  <a href="#send">Send today</a>
+  <a href="#protocol">Protocol</a>
+  <a href="#guide">Session guide</a>
+  <a href="#log">Log</a>
+  <a href="#after">After</a>
+</nav>
+
+<main class="wrap" id="top">
+  <header>
+    <span class="label">ApplySpace · Team 8 · Usability test · Dec 6–7, 2026</span>
+    <h1>Session kit</h1>
+    <p style="max-width:42rem">One test, run two ways. Three students do it with you watching. Everyone else does the same tasks alone from a link. The page times every task, so both groups produce the same numbers.</p>
+  </header>
+
+  <!-- ================= Send today ================= -->
+  <section id="send">
+    <div class="board">
+      <div class="bar"><h2>Send today</h2><span class="label">Two messages, one link</span></div>
+      <div class="p s6">
+        <span class="label">On their own · 10 minutes · aim for 10 or more people</span>
+        <div class="link" id="l1">https://eileenyhz.github.io/applyspace-fp2/test.html</div>
+        <div class="msg" id="m1">Hi! I'm testing a class prototype called ApplySpace, a tool for keeping track of job applications. Could you spare 10 minutes on a laptop? No sign-up, and you use made-up materials, not your own.
+
+https://eileenyhz.github.io/applyspace-fp2/test.html
+
+At the end it gives you a results code. Just paste it back to me here. Thank you!</div>
+        <div class="row"><button class="btn" data-copy="m1">Copy message</button><a class="btn sec" href="test.html" target="_blank" rel="noopener">Open the test</a></div>
+        <p class="note">Send it to students who have applied to jobs or internships recently. They paste the code back to you; you paste all the codes into the results page.</p>
+      </div>
+      <div class="p s6">
+        <span class="label">With you watching · 25 minutes · three people</span>
+        <div class="link">https://eileenyhz.github.io/applyspace-fp2/test.html?p=P1</div>
+        <div class="msg" id="m2">Hi! Could I borrow 25 minutes today or tomorrow, in person or on Zoom? I'm testing a class prototype for keeping track of job applications. You'd try it on a laptop while thinking out loud. I'm testing the design, not you. Happy to work around your schedule.</div>
+        <div class="row"><button class="btn" data-copy="m2">Copy message</button></div>
+        <p class="note">Use <b>?p=P1</b>, <b>?p=P2</b> and <b>?p=P3</b>. The code marks the session as moderated and starts a clean test on that computer.</p>
+      </div>
+      <div class="p s8">
+        <span class="label">Who counts</span>
+        <p>A college student, undergraduate or graduate, who has sent <b>five or more</b> job or internship applications in the past six months. The test asks, so anyone below that is easy to set aside later.</p>
+      </div>
+      <div class="p s4">
+        <span class="label">Where the numbers land</span>
+        <a class="btn" href="results.html" target="_blank" rel="noopener" style="align-self:flex-start">Open the results page</a>
+        <p class="note">Paste every code. It shows times against the 60 and 15 second targets, accuracy and quotes.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Protocol ================= -->
+  <section id="protocol">
+    <div class="board">
+      <div class="bar"><h2>Usability test plan</h2><span class="label">The one protocol · replaces the three older versions</span></div>
+      <div class="p">
+        <span class="label">Research question</span>
+        <p class="big">Can a student save a record they trust, and find exactly what they sent when a recruiter calls?</p>
+      </div>
+      <div class="p s4">
+        <span class="label">Test focus</span>
+        <ul>
+          <li><b>Usability.</b> Can they save what they sent without help, in about the effort of a spreadsheet row?</li>
+          <li><b>Navigation.</b> Can they get back to the right record under time pressure?</li>
+          <li><b>Experience transparency.</b> Do they understand what “As submitted” means, and do they trust it?</li>
+        </ul>
+      </div>
+      <div class="p s4">
+        <span class="label">Participants</span>
+        <p>College students who sent five or more applications in the past six months. They tailor résumés and apply on several sites, so they have the problem.</p>
+        <p>Three moderated sessions with think-aloud. Ten or more unmoderated runs of the same tasks from the link.</p>
+      </div>
+      <div class="p s4">
+        <span class="label">Sample limitation</span>
+        <p class="muted">Mostly USC students from our own networks. No experienced job seekers and no one with accessibility needs. One sitting, not a recruiting season. Two saved applications, not forty. A simulated call is calmer than a real one. Unmoderated runs show what people did, not why.</p>
+      </div>
+      <div class="p">
+        <span class="label">Scenario prompt</span>
+        <p class="say">You are Alex, a graduate student applying to internships. Today you applied to two roles at Figma, with a different résumé for each. Companies sometimes call weeks later.</p>
+      </div>
+      <div class="p">
+        <span class="label">Tasks and evidence of success</span>
+        <div class="scroll"><table>
+          <tr><th></th><th>Task, as the participant reads it</th><th>Evidence of success</th><th>Target</th></tr>
+          <tr><td class="n">1</td><td><b>Save.</b> “In ApplySpace, do whatever you would do so that weeks from now you could pull up exactly what you sent for this role.” Done twice: the PM role, then the UX Research role.</td><td>The record holds the role, the posting text and the résumé, and shows “As submitted”. No help. The second save is faster than the first.</td><td>60s<br><span class="muted">A spreadsheet row takes about 20s</span></td></tr>
+          <tr><td class="n">2</td><td><b>Recall.</b> “Jordan from Figma is calling about your Product Management Intern application. Find out which résumé Jordan received and which project it leads with.”</td><td>Answers PM v4 and Accessible Editor. Opens the right one of two Figma records. No help.</td><td>15s</td></tr>
+          <tr><td class="n">3</td><td><b>The posting.</b> “Figma has taken the posting down. Find which team the role is on, and where it is based.”</td><td>Answers Editor Accessibility and San Francisco, hybrid, three days. This only works if they saved the posting in Task 1.</td><td>Untimed</td></tr>
+        </table></div>
+        <p class="note">The tasks name the goal and never the screen or button. The test page shows them one at a time.</p>
+      </div>
+      <div class="p">
+        <span class="label">Evidence to capture</span>
+        <ul>
+          <li>Task completion or abandonment, time, wrong turns, repeated actions, hesitation, requests for help. The page records time and completion; you record the rest.</li>
+          <li>What the participant expects before acting, and how confident they feel afterward. The page asks for confidence after each task.</li>
+          <li>Direct quotes and what you saw. Write your interpretation in a separate column.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Session guide ================= -->
+  <section id="guide">
+    <div class="board">
+      <div class="bar"><h2>Session guide</h2><span class="label">Moderated · about 25 minutes</span></div>
+      <div class="p s8">
+        <ol class="steps">
+          <li><span class="t">Before<small>5 min ahead</small></span><div class="b"><p>Open the test link with the participant's code on their laptop. Have a notes page ready. On Zoom, ask them to share their whole screen.</p></div></li>
+          <li><span class="t">Welcome<small>2 min</small></span><div class="b"><p class="say">Thanks for helping. We're testing a prototype for keeping track of job applications. We're testing the design, not you, so nothing you do is wrong. It takes about 25 minutes. I'd like to take notes and record the screen, only for our class project. You can stop at any time. Is that okay?</p></div></li>
+          <li><span class="t">Think aloud<small>1 min</small></span><div class="b"><p class="say">As you go, please say out loud what you notice, what you expect to happen, and what you decide. I won't answer questions about how it works, because I want to see what you would do on your own. If you get stuck, that's useful for us.</p></div></li>
+          <li><span class="t">Background<small>3 min</small></span><div class="b"><p>Ask before they start the page's own questions.</p><ul><li>How do you keep track of applications today?</li><li>Tell me about the last time a company contacted you about an application. What did you do first?</li><li>How do you know which résumé you sent where?</li></ul></div></li>
+          <li><span class="t">Tasks<small>14 min</small></span><div class="b"><p>They read each task on the page and press Start. You watch and stay quiet. If they ask “is this right?”, answer <i>“What would you expect?”</i> Give a hint only when they are fully blocked, and write down that you did.</p><ul><li><b>During Save:</b> where do they start? Do they paste the posting? Do they attach the résumé? Do they reach “As submitted”, and do they notice it?</li><li><b>During Recall:</b> which screen do they go to first? Do they open the right Figma record? Where do they read the answer from?</li><li><b>During the posting task:</b> do they expect the posting to be there?</li></ul></div></li>
+          <li><span class="t">Debrief<small>5 min</small></span><div class="b"><ul><li>What felt easiest, and what felt hardest?</li><li>What did you expect to find but didn't?</li><li>What told you this was the résumé you sent?</li><li>Would you trust this record during a real call? Why?</li><li>What would make you stop saving applications after the first week?</li></ul><p>Let them finish the last page, then copy their results code yourself.</p></div></li>
+        </ol>
+      </div>
+      <div class="p s4">
+        <span class="label">Question bank</span>
+        <p><b>Before</b></p>
+        <ul><li>How do you currently handle this situation?</li><li>What matters most when you do this?</li></ul>
+        <p><b>During</b></p>
+        <ul><li>What are you expecting to happen?</li><li>What are you looking for now?</li><li>What makes you say that?</li><li>What do you think this will do before you click it?</li></ul>
+        <p><b>After</b></p>
+        <ul><li>What felt easiest or most difficult?</li><li>What did you expect but not find?</li><li>How confident would you feel doing this alone, and why?</li></ul>
+        <span class="label" style="margin-top:8px">Answer key</span>
+        <p class="note">Recall: PM v4, Accessible Editor.<br>Posting: Editor Accessibility; San Francisco, hybrid, three days.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Log ================= -->
+  <section id="log">
+    <div class="board">
+      <div class="bar"><h2>Observation log</h2><span class="label">Fill in right after each session</span></div>
+      <div class="p">
+        <div class="scroll"><table class="blank">
+          <tr><th style="width:5rem">Who</th><th style="width:22%">Task or moment</th><th>Observed behavior or quote</th><th style="width:26%">Possible issue</th></tr>
+          <tr><td>P1</td><td></td><td></td><td></td></tr><tr><td>P1</td><td></td><td></td><td></td></tr><tr><td>P1</td><td></td><td></td><td></td></tr>
+          <tr><td>P2</td><td></td><td></td><td></td></tr><tr><td>P2</td><td></td><td></td><td></td></tr><tr><td>P2</td><td></td><td></td><td></td></tr>
+          <tr><td>P3</td><td></td><td></td><td></td></tr><tr><td>P3</td><td></td><td></td><td></td></tr><tr><td>P3</td><td></td><td></td><td></td></tr>
+        </table></div>
+        <p class="note">Keep what you saw in the middle column and what you think it means in the right one. Times and answers come from the results page, so you don't need to write them here.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= After ================= -->
+  <section id="after">
+    <div class="board">
+      <div class="bar"><h2>After the sessions</h2><span class="label">Synthesis and iteration</span></div>
+      <div class="p s6">
+        <span class="label">Write each finding as a pattern</span>
+        <p class="big">[Users] struggled to [goal] because [observed cause], resulting in [impact].</p>
+        <p class="note">Three findings. Each needs a number from the results page or a quote from the log, a priority (H, M or L) and a design response.</p>
+      </div>
+      <div class="p s6">
+        <span class="label">Then answer two questions</span>
+        <ul>
+          <li><b>Iteration summary.</b> What will change now, what will remain, and why?</li>
+          <li><b>Next test.</b> What question or risk should the next prototype resolve?</li>
+        </ul>
+        <p class="note">The next test is already drafted: saving on one sheet. Hypothesis: with one sheet, students save in under 20 seconds and still recall correctly. The last step of the test page collects a first read on it.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+  const el = document.getElementById(b.dataset.copy), old = b.textContent;
+  try { await navigator.clipboard.writeText(el.textContent); b.textContent = 'Copied'; }
+  catch (e) { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selected, now copy'; }
+  setTimeout(() => b.textContent = old, 1600);
+}));
+</script>
+</body>
+</html>
