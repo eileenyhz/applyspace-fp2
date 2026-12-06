@@ -55,6 +55,15 @@ legend { font-weight: 600; padding: 0; margin-bottom: 2px; }
 .check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
 .check input { width: 18px; height: 18px; margin-top: 3px; accent-color: #161616; }
 .warn { color: var(--error); font-size: 14px; }
+.story { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.story div { background: var(--paper); padding: 14px; font-size: 14.5px; line-height: 1.4; display: flex; flex-direction: column; gap: 6px; }
+.story b { font: 400 30px/1 var(--serif); }
+@media (max-width: 560px) { .story { grid-template-columns: minmax(0, 1fr); } }
+.mini { display: inline-block; font: 500 12px/1 var(--sans); padding: 5px 9px; border-radius: 999px; background: var(--soft); margin: 0 2px; white-space: nowrap; }
+.receipt { border: 1.5px dashed #A9A59D; border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; background: var(--paper); }
+.receipt b { font: 400 30px/1.1 var(--serif); }
+.coach { background: var(--attention); color: #161616; padding: 10px max(20px, env(safe-area-inset-right, 0px)) 10px max(20px, env(safe-area-inset-left, 0px)); display: flex; flex-wrap: wrap; gap: 6px 24px; align-items: center; font-size: 13.5px; }
+.coach .b { margin-left: auto; padding: 7px 12px; }
 .facts { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .facts li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font: 400 21px/1.3 var(--serif); }
 .facts li span { font: 400 13px/1.4 var(--sans); color: var(--muted); padding-top: 5px; }
@@ -179,6 +188,7 @@ button.tr:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 </div>
 <div id="lab" hidden>
   <div class="taskbar" id="taskbar"></div>
+  <div class="coach" id="coach" hidden><span><b>↑ Your task</b> stays in the dark bar.</span><span><b>↓ This is Alex’s ApplySpace.</b> Use it like a real app.</span><button class="b" id="coach-x">Got it</button></div>
   <div class="sim"><nav class="side" id="side" aria-label="ApplySpace"></nav><div class="main" id="main"></div></div>
 </div>
 <div id="layer"></div>
@@ -245,7 +255,7 @@ const SEED = [
   ['Spotify', 'Product Insights Intern', 'Interviewing', 'res2', 'Nov 17, 2026', 'Mixed methods: interviews plus the 120-response survey.'],
   ['Canva', 'UX Research Intern', 'Submitted', 'res2', 'Nov 15, 2026', 'Education focus, so led with Campus Transit Study.'],
   ['Notion', 'Associate Product Manager Intern', 'Awaiting decision', 'pm3', 'Nov 13, 2026', 'Led with BuildGuide and the 30-day roadmap.'],
-  ['Figma', 'Product Management Intern', 'Submitted', 'pm4', 'Nov 12, 2026', 'Led with the Accessible Editor project because the role is on the accessibility team.'],
+  ['Figma', 'Product Management Intern', 'Submitted', 'pm4', 'Nov 12, 2026', 'Highlighted the Accessible Editor project because the role is on the accessibility team.'],
   ['Pinterest', 'Product Strategy Intern', 'Submitted', 'pm3', 'Nov 9, 2026', 'Strategy angle: roadmap from engagement metrics.'],
   ['Retool', 'Product Manager Intern', 'Résumé screening', 'pm4', 'Nov 6, 2026', 'Internal tools: led with the editor audit.'],
   ['Framer', 'Product Design Intern', 'Submitted', 'pm3', 'Nov 3, 2026', 'Prototyping first.'],
@@ -367,7 +377,7 @@ function drawApp() {
       ? `<div class="panel dark"><span class="label">Quick notes · 🔒 as submitted ${esc(r.submitted)}</span><ul class="notes">
           <li><span>Role</span>${esc(r.role)}, ${esc(r.company)}</li>
           <li><span>Résumé sent</span><div>${esc(RES[r.resume].short)}<small>${esc(RES[r.resume].name)}.pdf</small></div></li>
-          <li><span>You led with</span>${esc(RES[r.resume].projects[0])}</li>
+          <li><span>You highlighted</span>${esc(RES[r.resume].projects[0])}</li>
           ${r.why ? `<li><span>Why</span>${esc(r.why)}</li>` : ''}${most ? `<li><span>Matters most to them</span>${esc(most)}</li>` : ''}${team ? `<li><span>Team</span>${esc(team)}</li>` : ''}${loc ? `<li><span>Based in</span>${esc(loc)}</li>` : ''}</ul></div>`
       : `<div class="panel dark">
           <div class="rec"><span class="label">The role</span><div><div class="big">${esc(r.role)}</div><div class="sub2">${esc(r.company)} · ${esc(r.code)} · Submitted ${esc(r.submitted)}</div></div></div>
@@ -475,6 +485,7 @@ function act(name, arg) {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || $('lab').hidden || b.disabled) return;
   const a = b.dataset.act, g = b.dataset.arg || '';
+  if (!S.coached) { S.coached = true; $('coach').hidden = true; }
   if (a !== 'dead') ev('c:' + a + (g ? ':' + g : ''));
   act(a, g); save();
 });
@@ -526,14 +537,14 @@ function endTask(out) {
 function drawTaskbar() {
   const key = S.run.key, t = TASKS[key], j = JOBS[key];
   $('taskbar').innerHTML = `<div><span class="label">${t.n} · ${t.name}</span>${j
-      ? `<p class="tk">You just applied to <b>${j.co}</b>. Save the application in ApplySpace.</p><p class="tb-facts"><span>Role <b>${j.role}</b></span><span>Résumé sent <b>${j.res}</b></span><span>Led with <b>${j.lead}</b></span></p>`
-      : `<p class="tk">Jordan from Figma is asking about your <b>Product Management Intern</b> application.</p><p class="tb-facts"><span>Find <b>the résumé you sent</b></span><span><b>the project you led with</b></span><span><b>the team the role is on</b></span></p>`}</div>
-    <div class="tb-acts">${j ? `<button class="tb" id="tb-post" aria-expanded="false">Show the posting</button>` : ''}<button class="tb go" id="tb-done">${t.done}</button><button class="tb" id="tb-stuck">I'm stuck</button></div>
+      ? `<p class="tk">Alex just applied to <b>${j.co}</b>. Save that application in ApplySpace.</p><p class="tb-facts"><span>Role <b>${j.role}</b></span><span>Résumé attached <b>${j.res}</b></span></p>`
+      : `<p class="tk">Jordan from Figma is on the phone about Alex’s <b>Product Management Intern</b> application. It’s already in ApplySpace.</p><p class="tb-facts"><span>Find <b>1. the résumé sent</b></span><span><b>2. the project highlighted</b></span><span><b>3. the team the role is on</b></span></p>`}</div>
+    <div class="tb-acts">${j ? `<button class="tb" id="tb-post" aria-expanded="false">Show the job posting</button>` : ''}<button class="tb go" id="tb-done">${t.done}</button><button class="tb" id="tb-stuck">I'm stuck</button></div>
     <div class="drawer" id="drawer" hidden>${j ? `<pre id="drawer-text">${esc(POSTING[j.posting])}</pre><div class="row"><button class="tb" id="tb-copy">Copy posting text</button><span id="tb-copied" class="small"></span></div>` : ''}</div>`;
   $('tb-done').onclick = () => endTask('done');
   $('tb-stuck').onclick = () => endTask('stuck');
   if (j) {
-    $('tb-post').onclick = () => { const d = $('drawer'); d.hidden = !d.hidden; $('tb-post').setAttribute('aria-expanded', String(!d.hidden)); $('tb-post').textContent = d.hidden ? 'Show the posting' : 'Hide the posting'; ev(d.hidden ? 'post:hide' : 'post:show'); };
+    $('tb-post').onclick = () => { const d = $('drawer'); d.hidden = !d.hidden; $('tb-post').setAttribute('aria-expanded', String(!d.hidden)); $('tb-post').textContent = d.hidden ? 'Show the job posting' : 'Hide the job posting'; ev(d.hidden ? 'post:hide' : 'post:show'); };
     $('tb-copy').onclick = async () => { ev('post:copy');
       try { await navigator.clipboard.writeText(POSTING[j.posting]); $('tb-copied').textContent = 'Copied.'; }
       catch (e) { const r = document.createRange(); r.selectNodeContents($('drawer-text')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $('tb-copied').textContent = 'Selected. Press Ctrl or Cmd + C.'; } };
@@ -545,8 +556,13 @@ const next = () => { S.step++; S.phase = 'read'; save(); render(); scrollTo(0, 0
 const lab = key => ({ render() {
   const t = TASKS[key], j = JOBS[key];
   card.innerHTML = `<span class="label">${t.n}</span><h1>${t.name}</h1>` + (j
-    ? `<p>${key === 's2' ? 'This time ApplySpace works a little differently. ' : ''}You just applied to this job:</p>${factsList([['Company', j.co], ['Role', j.role], ['Résumé you sent', j.res], ['You led with', j.lead]])}<p class="muted small">Next: Alex's ApplySpace. Save it there, then press Done at the top.</p>`
-    : `<p>Three weeks later, your phone rings.</p><p class="task">“Hi Alex, it's Jordan from Figma, about your Product Management Intern application.”</p><p>Use ApplySpace to find:</p>${factsList([['1', 'Which résumé you sent'], ['2', 'Which project you led with'], ['3', 'Which team the role is on']])}`) +
+    ? `<p>${key === 's2' ? 'Alex just applied to one more job. ' : 'A minute ago, Alex applied for a job on the company’s website. '}Here is the confirmation:</p>
+       <div class="receipt"><span class="label">✓ Application sent · just now</span><b>${j.co}</b><span>${j.role}</span><span class="muted">Résumé attached: ${j.res}</span></div>
+       <p class="task">Save this application in ApplySpace, so Alex can find it when ${j.co} calls.</p>
+       <p class="muted small">${key === 's2' ? 'ApplySpace works a little differently this time.' : 'Next you’ll see Alex’s ApplySpace. Your task stays at the top.'} Press Done when you’ve saved it.</p>`
+    : `<p>Three weeks later, Alex’s phone rings. It’s about an application Alex saved in ApplySpace a while ago.</p>
+       <p class="task">“Hi Alex, it’s Jordan from Figma, about your Product Management Intern application.”</p>
+       <p>Use ApplySpace to answer Jordan’s three questions:</p>${factsList([['1', 'Which résumé did you send us?'], ['2', 'Which project did you highlight?'], ['3', 'Which team is the role on?']])}`) +
     `<div class="row"><button class="btn" id="go">Start</button></div>`;
   $('go').onclick = () => startTask(key);
 } });
@@ -558,9 +574,10 @@ const ask = (key, title, html, required, collect) => ({ render() {
 const STEPS = [
   { render() {
     card.innerHTML = `<span class="label">5 minutes · no sign-up</span><h1>Help test ApplySpace</h1>
-      <p>ApplySpace keeps a record of each job application: the posting, the résumé you sent, and why.</p>
-      <p>You'll play <b>Alex</b>, a student, and do <b>3 short tasks</b> in a prototype. A laptop works best.</p>
-      <p class="muted small">We record your clicks, answers and task times. No name. Pressing Start means you agree to take part.</p>
+      <div class="story"><div><b>1</b>You apply to dozens of jobs, each with a slightly different résumé.</div><div><b>2</b>Weeks later, a recruiter calls about one of them.</div><div><b>3</b>Which résumé did they get? ApplySpace keeps the answer.</div></div>
+      <p>You’ll play <b>Alex</b>, a student with three résumés <span class="mini">PM v3</span><span class="mini">PM v4</span><span class="mini">Research v2</span> and 14 applications already saved in ApplySpace.</p>
+      ${factsList([['First', 'Save two applications Alex just sent'], ['Then', 'Answer a recruiter’s call']])}
+      <p class="muted small">It’s a prototype with made-up data, so you can’t break anything. We record your clicks, answers and task times, with no name. Pressing Start means you agree to take part.</p>
       <div class="row"><button class="btn" id="n">Start</button></div>`;
     $('n').onclick = () => { S.d.w = innerWidth; next(); };
   } },
@@ -572,7 +589,7 @@ const STEPS = [
     ['ease', 'pref'], () => { const p = val('pref'); return { ease: +val('ease'), pref: p === 'none' ? 'none' : S.order[p === 'first' ? 0 : 1], pwhy: txt('pwhy') }; }),
   lab('c'),
   ask('c', 'What did you find?', radio('resume', 'Which résumé did you send for the Product Management Intern role?', [['pm4', 'PM · v4'], ['pm3', 'PM · v3'], ['res2', 'Research · v2'], ['ns', 'Not sure']]) +
-    radio('proj', 'Which project did you lead with?', [['ae', 'Accessible Editor'], ['cts', 'Campus Transit Study'], ['bg', 'BuildGuide'], ['ns', 'Not sure']]) +
+    radio('proj', 'Which project did you highlight?', [['ae', 'Accessible Editor'], ['cts', 'Campus Transit Study'], ['bg', 'BuildGuide'], ['ns', 'Not sure']]) +
     radio('team', 'Which team is the role on?', [['ea', 'Editor Accessibility'], ['fe', 'FigJam Education'], ['dm', 'Dev Mode'], ['ns', 'Not sure']]),
     ['resume', 'proj', 'team'], () => ({ resume: val('resume'), proj: val('proj'), team: val('team') })),
   { render() {
@@ -610,7 +627,7 @@ function render() {
   if (S.step >= STEPS.length) S.step = STEPS.length - 1;
   const running = !!S.run && S.phase === 'run';
   $('shell').hidden = running; $('lab').hidden = !running;
-  if (running) { drawTaskbar(); drawApp(); return; }
+  if (running) { drawTaskbar(); drawApp(); $('coach').hidden = !(S.run.key === 's1' && !S.coached); $('coach-x').onclick = () => { S.coached = true; $('coach').hidden = true; save(); }; return; }
   $('where').textContent = (S.p ? S.p + ' · ' : '') + `Step ${S.step + 1} of ${STEPS.length}`;
   $('prog').style.width = (S.step / (STEPS.length - 1) * 100) + '%';
   STEPS[S.step].render();
