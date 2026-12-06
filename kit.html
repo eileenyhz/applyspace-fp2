@@ -64,6 +64,7 @@ ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 
 <nav class="nav" aria-label="Sections">
   <a class="brand" href="#top">Session kit</a>
   <a href="#send">Send today</a>
+  <a href="#plan">Plan</a>
   <a href="#protocol">Protocol</a>
   <a href="#guide">Session guide</a>
   <a href="#log">Log</a>
@@ -74,39 +75,82 @@ ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 
   <header>
     <span class="label">ApplySpace · Team 8 · Usability test · Dec 6–7, 2026</span>
     <h1>Session kit</h1>
-    <p style="max-width:42rem">One test, run two ways. Three students do it with you watching. Everyone else does the same tasks alone from a link. The page times every task, so both groups produce the same numbers.</p>
+    <p style="max-width:44rem">A hybrid study. Three students use the full app while you watch, which is the part the course requires. Everyone else gets a six-minute tracked test on a pre-loaded slice of ApplySpace, split at random between two versions of saving.</p>
   </header>
 
   <!-- ================= Send today ================= -->
   <section id="send">
     <div class="board">
-      <div class="bar"><h2>Send today</h2><span class="label">Two messages, one link</span></div>
+      <div class="bar"><h2>Send today</h2><span class="label">Two links, two messages</span></div>
       <div class="p s6">
-        <span class="label">On their own · 10 minutes · aim for 10 or more people</span>
-        <div class="link" id="l1">https://eileenyhz.github.io/applyspace-fp2/test.html</div>
-        <div class="msg" id="m1">Hi! I'm testing a class prototype called ApplySpace, a tool for keeping track of job applications. Could you spare 10 minutes on a laptop? No sign-up, and you use made-up materials, not your own.
+        <span class="label">Tracked test · on their own · 6 minutes · aim for 12 or more people</span>
+        <div class="link">https://eileenyhz.github.io/applyspace-fp2/test.html</div>
+        <div class="msg" id="m1">Hi! I'm testing a class prototype called ApplySpace, a tool for keeping track of job applications. Could you spare 6 minutes? No sign-up, and you play a made-up student, so nothing of yours is involved. A laptop works best.
 
 https://eileenyhz.github.io/applyspace-fp2/test.html
 
 At the end it gives you a results code. Just paste it back to me here. Thank you!</div>
         <div class="row"><button class="btn" data-copy="m1">Copy message</button><a class="btn sec" href="test.html" target="_blank" rel="noopener">Open the test</a></div>
-        <p class="note">Send it to students who have applied to jobs or internships recently. They paste the code back to you; you paste all the codes into the results page.</p>
+        <p class="note">Alex's workspace is already loaded with 14 applications, so there is nothing to sign in to or download. Each person gets version A or version B of saving at random. Add <b>?v=A</b> or <b>?v=B</b> to see one version yourself.</p>
       </div>
       <div class="p s6">
-        <span class="label">With you watching · 25 minutes · three people</span>
-        <div class="link">https://eileenyhz.github.io/applyspace-fp2/test.html?p=P1</div>
+        <span class="label">Live session · with you watching · 25 minutes · three people</span>
+        <div class="link">https://eileenyhz.github.io/applyspace-fp2/session.html?p=P1</div>
         <div class="msg" id="m2">Hi! Could I borrow 25 minutes today or tomorrow, in person or on Zoom? I'm testing a class prototype for keeping track of job applications. You'd try it on a laptop while thinking out loud. I'm testing the design, not you. Happy to work around your schedule.</div>
-        <div class="row"><button class="btn" data-copy="m2">Copy message</button></div>
-        <p class="note">Use <b>?p=P1</b>, <b>?p=P2</b> and <b>?p=P3</b>. The code marks the session as moderated and starts a clean test on that computer.</p>
+        <div class="row"><button class="btn" data-copy="m2">Copy message</button><a class="btn sec" href="session.html?p=P1" target="_blank" rel="noopener">Open the session page</a></div>
+        <p class="note">Use <b>?p=P1</b>, <b>?p=P2</b> and <b>?p=P3</b>. This one runs on the full hosted app as a guest, so the participant downloads two sample résumés first.</p>
       </div>
       <div class="p s8">
         <span class="label">Who counts</span>
-        <p>A college student, undergraduate or graduate, who has sent <b>five or more</b> job or internship applications in the past six months. The test asks, so anyone below that is easy to set aside later.</p>
+        <p>A college student, undergraduate or graduate, who has sent <b>five or more</b> job or internship applications in the past six months. Both pages ask, so anyone below that is easy to set aside later.</p>
       </div>
       <div class="p s4">
         <span class="label">Where the numbers land</span>
         <a class="btn" href="results.html" target="_blank" rel="noopener" style="align-self:flex-start">Open the results page</a>
-        <p class="note">Paste every code. It shows times against the 60 and 15 second targets, accuracy and quotes.</p>
+        <p class="note">Paste every code from both links. It compares A with B and sets each thing we thought was confusing next to what happened.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Plan ================= -->
+  <section id="plan">
+    <div class="board">
+      <div class="bar"><h2>The plan</h2><span class="label">Hybrid · four steps</span></div>
+      <div class="p">
+        <div class="scroll"><table>
+          <tr><th></th><th>Step</th><th>What it gives us</th><th>Course requirement it meets</th></tr>
+          <tr><td class="n">1</td><td><b>Write down what we think is confusing.</b> From our own walk through the app and the team's bug pass.</td><td>Seven things to check, each with a number that would confirm or reject it.</td><td>Test focus: “What are you trying to find out from this test?”</td></tr>
+          <tr><td class="n">2</td><td><b>Tracked test from a link.</b> A pre-loaded slice, one scenario, every click logged, saving split A and B.</td><td>How long, how many clicks, where people stall, and whether one sheet beats four steps.</td><td>Evidence from participant behavior. It also runs the “next test” now, not later.</td></tr>
+          <tr><td class="n">3</td><td><b>Three live sessions on the full app.</b> Think-aloud, with the script and log below.</td><td>Why people stall: what they expected, what they said, where they hesitated.</td><td>Three usability-testing sessions; scenario, tasks, session guide, observation log.</td></tr>
+          <tr><td class="n">4</td><td><b>Synthesize and iterate.</b> Three findings, each with a number from step 2 and a quote from step 3.</td><td>The changes we make, and proof they came from the testing.</td><td>Synthesis, iteration summary, and evidence of revisions based on testing.</td></tr>
+        </table></div>
+      </div>
+      <div class="p">
+        <span class="label">What we think is confusing, and how we'll know</span>
+        <div class="scroll"><table>
+          <tr><th></th><th>We think</th><th>The tracked test shows it as</th><th>The live sessions add</th></tr>
+          <tr><td class="n">1</td><td>Saving takes too long: about a dozen actions across four screens.</td><td>Time and clicks in version A against the 60 second target.</td><td>Where the sighs and pauses are.</td></tr>
+          <tr><td class="n">2</td><td>People stop before the record is locked, thinking “Save application” was the end.</td><td>Share who say “I'm done” with the record unlocked.</td><td>What they believe “saved” means.</td></tr>
+          <tr><td class="n">3</td><td>Two ways to start cause a wrong turn.</td><td>First button pressed in version A.</td><td>Why they picked it.</td></tr>
+          <tr><td class="n">4</td><td>The posting gets skipped because it is a separate, optional step.</td><td>Share with the posting saved, A against B.</td><td>Whether they expected it to be saved for them.</td></tr>
+          <tr><td class="n">5</td><td>On a call, people don't go to Quick Recall first.</td><td>First place they go in the recall task.</td><td>What they call that place in their own words.</td></tr>
+          <tr><td class="n">6</td><td>Two applications at one company get mixed up.</td><td>First record opened, and the final answer.</td><td>What they used to tell the two apart.</td></tr>
+          <tr><td class="n">7</td><td>“As submitted” isn't read as frozen.</td><td>One question: after a newer résumé is uploaded, which one does the record show?</td><td>How they describe it without prompting.</td></tr>
+        </table></div>
+      </div>
+      <div class="p s6">
+        <span class="label">The A/B test</span>
+        <ul>
+          <li><b>A</b> copies the app's current save step for step: log the application, add the posting, choose the résumé, write the angle, tick the box, confirm.</li>
+          <li><b>B</b> is one sheet: paste the posting, check the résumé, add a line of why, lock.</li>
+          <li>Each person gets one at random. Recall and the posting task are the same for everyone.</li>
+          <li>At the end, people can try the other version and say which they prefer.</li>
+        </ul>
+      </div>
+      <div class="p s6">
+        <span class="label">Hypothesis and decision</span>
+        <p class="big">With one sheet, more people finish with a locked, complete record, in less time, and recall is no worse.</p>
+        <p class="note">Adopt B if it is faster and more complete in this sample and the live sessions raise nothing against it. One known risk: B pre-selects the last-used résumé, and the task needs a different one, so we watch how often the wrong résumé gets locked. With 12 to 15 people the result is a lean, not proof.</p>
       </div>
     </div>
   </section>
@@ -114,7 +158,7 @@ At the end it gives you a results code. Just paste it back to me here. Thank you
   <!-- ================= Protocol ================= -->
   <section id="protocol">
     <div class="board">
-      <div class="bar"><h2>Usability test plan</h2><span class="label">The one protocol · replaces the three older versions</span></div>
+      <div class="bar"><h2>Usability test plan</h2><span class="label">For the three live sessions · in the course template</span></div>
       <div class="p">
         <span class="label">Research question</span>
         <p class="big">Can a student save a record they trust, and find exactly what they sent when a recruiter calls?</p>
@@ -130,11 +174,11 @@ At the end it gives you a results code. Just paste it back to me here. Thank you
       <div class="p s4">
         <span class="label">Participants</span>
         <p>College students who sent five or more applications in the past six months. They tailor résumés and apply on several sites, so they have the problem.</p>
-        <p>Three moderated sessions with think-aloud. Ten or more unmoderated runs of the same tasks from the link.</p>
+        <p>Three live sessions on the full app, thinking aloud. Twelve or more tracked runs of the same scenario on the pre-loaded slice.</p>
       </div>
       <div class="p s4">
         <span class="label">Sample limitation</span>
-        <p class="muted">Mostly USC students from our own networks. No experienced job seekers and no one with accessibility needs. One sitting, not a recruiting season. Two saved applications, not forty. A simulated call is calmer than a real one. Unmoderated runs show what people did, not why.</p>
+        <p class="muted">Mostly USC students from our own networks. No experienced job seekers and no one with accessibility needs. One sitting, not a recruiting season. A simulated call is calmer than a real one. The tracked slice is a rebuild of the core flow, not the full app, and it shows what people did, not why.</p>
       </div>
       <div class="p">
         <span class="label">Scenario prompt</span>
@@ -148,7 +192,7 @@ At the end it gives you a results code. Just paste it back to me here. Thank you
           <tr><td class="n">2</td><td><b>Recall.</b> “Jordan from Figma is calling about your Product Management Intern application. Find out which résumé Jordan received and which project it leads with.”</td><td>Answers PM v4 and Accessible Editor. Opens the right one of two Figma records. No help.</td><td>15s</td></tr>
           <tr><td class="n">3</td><td><b>The posting.</b> “Figma has taken the posting down. Find which team the role is on, and where it is based.”</td><td>Answers Editor Accessibility and San Francisco, hybrid, three days. This only works if they saved the posting in Task 1.</td><td>Untimed</td></tr>
         </table></div>
-        <p class="note">The tasks name the goal and never the screen or button. The test page shows them one at a time.</p>
+        <p class="note">The tasks name the goal and never the screen or button. The tracked test uses the same scenario and the same three goals, with one save in place of two and 14 applications already in the workspace.</p>
       </div>
       <div class="p">
         <span class="label">Evidence to capture</span>
@@ -220,7 +264,7 @@ At the end it gives you a results code. Just paste it back to me here. Thank you
           <li><b>Iteration summary.</b> What will change now, what will remain, and why?</li>
           <li><b>Next test.</b> What question or risk should the next prototype resolve?</li>
         </ul>
-        <p class="note">The next test is already drafted: saving on one sheet. Hypothesis: with one sheet, students save in under 20 seconds and still recall correctly. The last step of the test page collects a first read on it.</p>
+        <p class="note">The A/B on saving already runs alongside the sessions, so its result goes into the findings. The next test is whatever it leaves open, most likely the pre-selected résumé in version B.</p>
       </div>
     </div>
   </section>

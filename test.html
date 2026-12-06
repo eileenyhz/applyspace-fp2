@@ -9,9 +9,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* One step per screen. One primary button. Nothing else competes with the task. */
+/* Two modes. Card: one question screen at a time. Lab: a task bar over a pre-loaded slice of ApplySpace. */
 :root {
   --paper: #F5F3EF; --surface: #FFFFFF; --ink: #161616; --muted: #6B6B6B; --line: #D8D5CF; --soft: #E4E1DA; --error: #B23A2E;
+  --interview: #DCD6F7; --offer: #D3EEDC; --attention: #F6E3C8;
   --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
   --sans: "Inter", -apple-system, "Helvetica Neue", Arial, sans-serif;
   color-scheme: light;
@@ -19,29 +20,27 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+p { margin: 0; }
+.label { font: 500 11px/1.4 var(--sans); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.muted { color: var(--muted); }
+.small { font-size: 13.5px; }
+button, input, textarea, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* ---------- card mode ---------- */
 .shell { max-width: 720px; margin: 0 auto; padding: 28px max(20px, env(safe-area-inset-right, 0px)) 96px max(20px, env(safe-area-inset-left, 0px)); }
 .top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .brand { font: 400 22px/1 var(--serif); }
-.where { font: 500 11px/1.4 var(--sans); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
 .prog { height: 2px; background: var(--line); margin: 14px 0 28px; }
 .prog i { display: block; height: 100%; background: var(--ink); transition: width .3s; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: clamp(22px, 4vw, 36px); display: flex; flex-direction: column; gap: 18px; }
 h1 { font: 400 clamp(32px, 6vw, 44px)/1.05 var(--serif); letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
 h2 { font: 400 26px/1.15 var(--serif); margin: 0; }
-p { margin: 0; }
-.label { font: 500 11px/1.4 var(--sans); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
-.muted { color: var(--muted); }
-.small { font-size: 13.5px; }
 .task { font: 400 clamp(21px, 3.4vw, 26px)/1.3 var(--serif); border-left: 2px solid var(--ink); padding-left: 16px; }
-.posting { background: var(--paper); border: 1.5px dashed #A9A59D; border-radius: 12px; padding: 14px 16px; font-size: 13.5px; line-height: 1.55; white-space: pre-wrap; max-height: 230px; overflow: auto; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.btn { font: 500 15px/1 var(--sans); padding: 14px 20px; border-radius: 10px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+.btn { font: 500 15px/1 var(--sans); padding: 14px 20px; border-radius: 10px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); cursor: pointer; }
 .btn:hover { background: #333230; }
-.btn.sec { background: var(--surface); color: var(--ink); border-color: var(--line); }
-.btn.sec:hover { border-color: var(--ink); background: var(--surface); }
 .btn.quiet { background: transparent; border-color: transparent; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; padding-inline: 6px; }
-.btn:focus-visible, input:focus-visible, textarea:focus-visible, .opt input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
-.btn:disabled { background: var(--soft); border-color: var(--soft); color: var(--muted); cursor: not-allowed; }
 fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 legend { font-weight: 600; padding: 0; margin-bottom: 2px; }
 .opts { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -49,68 +48,148 @@ legend { font-weight: 600; padding: 0; margin-bottom: 2px; }
 .opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 .opt span { display: inline-block; padding: 10px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 14.5px; }
 .opt input:checked + span { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.opt input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
 .scale .opt span { min-width: 44px; text-align: center; border-radius: 10px; font-variant-numeric: tabular-nums; }
-.ends { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); max-width: 392px; }
-textarea, input[type=text] { font: 400 15px/1.5 var(--sans); width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
-textarea { min-height: 84px; resize: vertical; }
+.ends { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); }
+.card textarea { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); min-height: 84px; resize: vertical; font-size: 15px; }
 .check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
 .check input { width: 18px; height: 18px; margin-top: 3px; accent-color: #161616; }
 .warn { color: var(--error); font-size: 14px; }
-.running { display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 12px; background: var(--ink); color: var(--paper); }
-.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--paper); animation: pulse 1.2s ease-in-out infinite; flex: none; }
-@keyframes pulse { 50% { opacity: .25; } }
-@media (prefers-reduced-motion: reduce) { .dot { animation: none; } .prog i { transition: none; } }
-.files { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.file { border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
-.file b { font: 400 20px/1.15 var(--serif); font-weight: 400; }
-@media (max-width: 560px) { .files { grid-template-columns: minmax(0, 1fr); } }
 .code { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 12px; max-height: 150px; overflow: auto; user-select: all; }
 
-/* Version B: the one-sheet save */
-.sheet { border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 16px; }
-.sheet[data-state="draft"] { background: #FFFFFF; color: #161616; border: 1.5px dashed #A9A59D; }
-.sheet[data-state="locked"] { background: #161616; color: #F5F3EF; border: 1.5px solid #161616; }
-.sheet .k { font: 500 10.5px/1 var(--sans); letter-spacing: .09em; text-transform: uppercase; opacity: .65; }
-.sheet .co { font: 400 32px/1 var(--serif); }
-.sheet details { border-radius: 10px; background: #F5F3EF; padding: 10px 12px; font-size: 13px; }
-.sheet summary { cursor: pointer; font-weight: 500; }
-.sheet dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: 14px; }
-.sheet dt { opacity: .6; } .sheet dd { margin: 0; }
+/* ---------- lab mode: task bar ---------- */
+#lab { min-height: 100vh; display: flex; flex-direction: column; }
+.taskbar { position: sticky; top: 0; z-index: 30; background: var(--ink); color: var(--paper); padding: 12px max(20px, env(safe-area-inset-right, 0px)) 12px max(20px, env(safe-area-inset-left, 0px)); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 20px; align-items: center; }
+.taskbar .label { color: #A9A59D; }
+.taskbar .tk { font: 400 clamp(17px, 1.7vw, 20px)/1.3 var(--serif); margin-top: 2px; }
+.tb-acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.tb { font: 500 13.5px/1 var(--sans); padding: 11px 14px; border-radius: 8px; border: 1px solid #4A4844; background: transparent; color: var(--paper); cursor: pointer; white-space: nowrap; }
+.tb.go { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+.tb:focus-visible { outline-color: var(--paper); }
+.drawer { grid-column: 1 / -1; background: #262624; border-radius: 10px; padding: 12px 14px; font-size: 13px; line-height: 1.5; display: flex; flex-direction: column; gap: 10px; }
+.drawer pre { margin: 0; white-space: pre-wrap; font: inherit; max-height: 30vh; overflow: auto; }
+@media (max-width: 700px) { .taskbar { grid-template-columns: minmax(0, 1fr); } .tb-acts { justify-content: flex-start; } }
+
+/* ---------- lab mode: the ApplySpace slice ---------- */
+.sim { flex: 1; display: grid; grid-template-columns: 216px minmax(0, 1fr); font-size: 14px; line-height: 1.5; }
+.side { border-right: 1px solid var(--line); padding: 22px 12px; display: flex; flex-direction: column; gap: 3px; }
+.wm { font: 400 26px/1 var(--serif); padding: 0 10px 16px; }
+.side .label { padding: 0 10px 6px; }
+.nv { all: unset; cursor: pointer; padding: 9px 10px; border-radius: 8px; font-size: 14px; }
+.nv:hover { background: var(--soft); }
+.nv[aria-current="page"] { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font-weight: 500; }
+.who { margin-top: auto; padding: 16px 10px 0; font-size: 12.5px; color: var(--muted); }
+.who b { display: block; font: 400 20px/1.2 var(--serif); color: var(--ink); }
+.main { padding: 22px clamp(16px, 3vw, 32px) 80px; min-width: 0; max-width: 1080px; }
+.back { all: unset; cursor: pointer; font-size: 13px; color: var(--muted); display: inline-block; margin-bottom: 8px; }
+.pg-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.pg-head h3 { font: 400 clamp(34px, 4vw, 46px)/1 var(--serif); letter-spacing: -0.02em; margin: 0; }
+.pg-head .sub { color: var(--muted); margin-top: 6px; }
+.acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.b { font: 500 13.5px/1 var(--sans); padding: 11px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; white-space: nowrap; }
+.b:hover { border-color: var(--ink); }
+.b.pri { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.b.pri:hover { background: #333230; }
+.b.q { border-color: transparent; background: transparent; }
+.b.danger { border-color: transparent; background: transparent; color: #943325; }
+.stages { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 10px; }
+.stages .b { border-color: transparent; background: transparent; padding: 8px 10px; font-weight: 400; }
+.stages .b.on { background: var(--soft); font-weight: 500; }
+.stages small { color: var(--muted); margin-left: 4px; }
+.tools { display: flex; gap: 8px; margin-bottom: 10px; }
+.in { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); font-size: 14px; }
+textarea.in { min-height: 120px; resize: vertical; line-height: 1.5; }
+.in:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.panel h4 { font: 400 24px/1.1 var(--serif); margin: 0; }
+.panel.dash { background: var(--paper); border: 1.5px dashed #A9A59D; }
+.panel.dark { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.panel.dark .label { color: #A9A59D; }
+.tbl { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.tr { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.1fr) minmax(0, 2fr) minmax(0, 1.1fr); gap: 12px; padding: 11px 14px; align-items: center; border-top: 1px solid var(--line); }
+.tr.h { border-top: 0; font-size: 12px; color: var(--muted); background: #FBFAF8; }
+button.tr { all: unset; cursor: pointer; display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.1fr) minmax(0, 2fr) minmax(0, 1.1fr); gap: 12px; padding: 11px 14px; align-items: center; border-top: 1px solid var(--line); box-sizing: border-box; width: 100%; }
+button.tr:hover { background: #FBFAF8; }
+button.tr:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.cr { display: flex; gap: 10px; align-items: center; min-width: 0; }
+.av { width: 30px; height: 30px; border-radius: 6px; background: var(--soft); display: grid; place-items: center; font: 400 17px/1 var(--serif); flex: none; }
+.cr b { display: block; font-weight: 600; }
+.cr > span:last-child { min-width: 0; }
+.cr span span, .tr small { color: var(--muted); font-size: 12.5px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pill { display: inline-block; font: 500 12px/1 var(--sans); padding: 6px 10px; border-radius: 999px; background: var(--soft); color: #161616; }
+.panel > .pill { align-self: flex-start; }
+.pill.i { background: var(--interview); } .pill.o { background: var(--offer); } .pill.a { background: var(--attention); }
+.pager { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 13px; color: var(--muted); }
+.two { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.kv { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 6px 12px; }
+.kv span:nth-child(odd) { color: var(--muted); }
+.f { display: flex; flex-direction: column; gap: 5px; font-weight: 500; font-size: 13.5px; }
+.f small { font-weight: 400; color: var(--muted); }
+.g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.stepper { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 4px 0 14px; font-size: 12.5px; color: var(--muted); }
+.stepper div { border-top: 2px solid var(--line); padding-top: 7px; }
+.stepper div.d, .stepper div.n { border-color: var(--ink); color: var(--ink); }
+.stepper div.n { font-weight: 600; }
+.ver { border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; background: var(--surface); }
+.ver.sel { border: 2px solid var(--ink); padding: 13px; }
+.ver b { font-weight: 600; }
+.rec { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 4px 16px; padding: 16px 0; border-top: 1px solid #3A3936; }
+.rec:first-child { border-top: 0; padding-top: 0; } .rec:last-child { padding-bottom: 0; }
+.rec .big { font: 400 clamp(22px, 2.4vw, 28px)/1.2 var(--serif); }
+.rec .label { padding-top: 6px; }
+.sub2 { font-size: 13px; opacity: .8; margin-top: 2px; }
+.lockpill { display: inline-flex; gap: 6px; align-items: center; font: 500 11.5px/1 var(--sans); padding: 5px 9px; border-radius: 999px; background: #2E2D2A; margin-bottom: 6px; }
+.quote { border-left: 2px solid var(--ink); padding-left: 12px; font: 400 16px/1.5 var(--serif); }
+.err { color: var(--error); font-size: 13px; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 11px 16px; border-radius: 10px; font-size: 13.5px; z-index: 60; box-shadow: 0 10px 30px rgba(0,0,0,.2); display: flex; gap: 12px; align-items: center; }
+.toast button { all: unset; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.ovl { position: fixed; inset: 0; background: rgba(22,22,22,.35); z-index: 50; display: grid; place-items: center; padding: 16px; }
+.dlg { background: var(--surface); border-radius: 14px; padding: 20px; width: min(520px, 100%); max-height: 86vh; overflow: auto; display: flex; flex-direction: column; gap: 12px; }
+.dlg h4 { font: 400 26px/1.1 var(--serif); margin: 0; }
+.dlg pre { margin: 0; white-space: pre-wrap; font: 400 13.5px/1.55 var(--sans); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: 500 13px/1 var(--sans); padding: 10px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+@media (max-width: 860px) {
+  .sim { grid-template-columns: minmax(0, 1fr); }
+  .side { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 10px 12px; align-items: center; }
+  .wm { padding: 0 10px 0 4px; font-size: 22px; } .side .label, .who { display: none; } .nv { white-space: nowrap; }
+  .two, .g2 { grid-template-columns: minmax(0, 1fr); }
+  .tr, button.tr { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); } .tr > :nth-child(n+3) { display: none; }
+  .rec { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .prog i { transition: none; } }
 </style>
 </head>
 <body>
-<div class="shell">
-  <div class="top"><span class="brand">ApplySpace · usability test</span><span class="where" id="where"></span></div>
+<div class="shell" id="shell">
+  <div class="top"><span class="brand">ApplySpace · usability test</span><span class="label" id="where"></span></div>
   <div class="prog"><i id="prog" style="width:0"></i></div>
   <main class="card" id="card" aria-live="polite"></main>
 </div>
+<div id="lab" hidden>
+  <div class="taskbar" id="taskbar"></div>
+  <div class="sim"><nav class="side" id="side" aria-label="ApplySpace"></nav><div class="main" id="main"></div></div>
+</div>
+<div id="layer"></div>
 
 <script>
-const APP = 'https://applyspace-demo.sunsetz.chatgpt.site/';
-const KEY = 'applyspace-test-v1';
+// ---------- configuration ----------
+const KEY = 'applyspace-slice-v2';
 const Q = new URLSearchParams(location.search);
-const AB = Q.get('ab') !== '0';                      // ?ab=0 drops the last, optional step
-const PCODE = (Q.get('p') || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 12);   // ?p=P1 for a moderated session
+const PCODE = (Q.get('p') || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 12);   // ?p=P1 marks a moderated run
+const FORCE = (Q.get('v') || '').toUpperCase();                                  // ?v=A or ?v=B fixes the version
+// Optional: a Google Form that receives each results code automatically. Leave empty to rely on the pasted code.
+const FORM = { url: '', field: '' };
 
+// ---------- Alex's pre-loaded workspace ----------
+const RES = {
+  pm4: { name: 'Alex_Morgan_Resume_PM_v4', short: 'PM · v4', sub: 'Product Management · Inclusive Design', projects: ['Accessible Editor', 'BuildGuide', 'Community Link'] },
+  pm3: { name: 'Alex_Morgan_Resume_PM_v3', short: 'PM · v3', sub: 'Product Management · Growth', projects: ['BuildGuide', 'Community Link', 'Accessible Editor'] },
+  res2: { name: 'Alex_Morgan_Resume_Research_v2', short: 'Research · v2', sub: 'UX Research · Mixed Methods', projects: ['Campus Transit Study', 'Accessible Editor', 'BuildGuide'] }
+};
 const POSTING = {
-pm: `Product Management Intern, Summer 2027
-Figma · Team: Editor Accessibility
-Location: San Francisco, CA · Hybrid, 3 days a week in the office
-
-About the role
-You'll partner with design and research to make complex tools feel simple for everyone who uses Figma, including people who rely on keyboards and screen readers.
-
-What you'll do
-- Scope one accessibility improvement from problem to shipped change
-- Run short tests with students and designers
-- Write up what you learned for the team
-
-What we look for
-- Experience with accessibility or inclusive design
-- Comfort with prototyping and user research
-- Clear writing
-
-(Fictional posting written for a class usability test.)`,
 ux: `UX Research Intern, Summer 2027
 Figma · Team: FigJam Education
 Location: New York, NY · Hybrid, 2 days a week in the office
@@ -118,221 +197,422 @@ Location: New York, NY · Hybrid, 2 days a week in the office
 About the role
 You'll study how students and teachers use FigJam in class and turn what you find into product recommendations.
 
-What you'll do
-- Plan and run interviews and surveys
-- Synthesize findings with the design team
-- Present recommendations to product leads
-
 What we look for
 - Mixed-methods research experience
 - Experience running field studies or surveys
 - Clear storytelling
 
+(Fictional posting written for a class usability test.)`,
+pm: `Product Management Intern, Summer 2027
+Figma · Team: Editor Accessibility
+Location: San Francisco, CA · Hybrid, 3 days a week in the office
+
+About the role
+You'll partner with design and research to make complex tools feel simple for everyone who uses Figma, including people who rely on keyboards and screen readers.
+
+What we look for
+- Experience with accessibility or inclusive design
+- Comfort with prototyping and user research
+- Clear writing
+
+(Fictional posting written for a class usability test.)`,
+notion: `Design Program Intern, Summer 2027
+Notion · Team: Community
+Location: San Francisco, CA · Hybrid, 2 days a week in the office
+
+About the role
+You'll help run Notion's student design program: plan sessions, support campus leads and report what works.
+
 (Fictional posting written for a class usability test.)`
 };
+const generic = (role, co) => `${role}, Summer 2027\n${co}\n\nA summer internship on the ${co} product team. (Fictional posting written for a class usability test.)`;
+// company, role, stage, résumé, submitted, why
+const SEED = [
+  ['Linear', 'Product Intern', 'Submitted', 'pm4', 'Nov 28, 2026', 'Led with BuildGuide: scoping an MVP is the job here.'],
+  ['Duolingo', 'UX Research Intern', 'Résumé screening', 'res2', 'Nov 24, 2026', 'Led with the survey work from Campus Transit Study.'],
+  ['Atlassian', 'Product Manager Intern', 'Submitted', 'pm3', 'Nov 21, 2026', 'Growth angle: led with Community Link metrics.'],
+  ['Discord', 'Product Management Intern', 'Submitted', 'pm3', 'Nov 19, 2026', 'Led with Community Link because the role is about community tools.'],
+  ['Spotify', 'Product Insights Intern', 'Interviewing', 'res2', 'Nov 17, 2026', 'Mixed methods: interviews plus the 120-response survey.'],
+  ['Canva', 'UX Research Intern', 'Submitted', 'res2', 'Nov 15, 2026', 'Education focus, so led with Campus Transit Study.'],
+  ['Notion', 'Associate Product Manager Intern', 'Awaiting decision', 'pm3', 'Nov 13, 2026', 'Led with BuildGuide and the 30-day roadmap.'],
+  ['Figma', 'Product Management Intern', 'Submitted', 'pm4', 'Nov 12, 2026', 'Led with the Accessible Editor project because the role is on the accessibility team.'],
+  ['Pinterest', 'Product Strategy Intern', 'Submitted', 'pm3', 'Nov 9, 2026', 'Strategy angle: roadmap from engagement metrics.'],
+  ['Retool', 'Product Manager Intern', 'Résumé screening', 'pm4', 'Nov 6, 2026', 'Internal tools: led with the editor audit.'],
+  ['Framer', 'Product Design Intern', 'Submitted', 'pm3', 'Nov 3, 2026', 'Prototyping first.'],
+  ['Asana', 'Product Operations Intern', 'Result', 'pm3', 'Oct 29, 2026', 'Operations: led with the volunteering platform roadmap.'],
+  ['Webflow', 'Product Design Intern', 'Submitted', 'pm3', 'Oct 24, 2026', 'Prototyping and user testing.'],
+  ['Airtable', 'APM Intern', 'Submitted', 'pm4', 'Oct 20, 2026', 'Led with the accessibility audit.']
+];
+const TARGET = 'r7';                       // Figma · Product Management Intern
+const TODAY = 'Dec 6, 2026';
+const code4 = (co, i) => '#' + co.slice(0, 2).toUpperCase() + '-' + (4097 + i * 2671).toString(16).toUpperCase().slice(0, 4);
+const seedRecs = () => SEED.map(([company, role, stage, resume, submitted, why], i) => ({ id: 'r' + i, code: code4(company, i), company, role, stage, resume, submitted, why,
+  posting: company === 'Figma' ? POSTING.pm : generic(role, company), locked: true }));
 
 // ---------- state ----------
 const rid = () => Math.random().toString(36).slice(2, 8).toUpperCase();
+const fresh = () => ({ v: 2, id: rid(), p: PCODE, ab: FORCE === 'A' || FORCE === 'B' ? FORCE : (Math.random() < .5 ? 'A' : 'B'), started: new Date().toISOString(), step: 0, phase: 'read', d: {}, log: {},
+  app: { recs: seedRecs(), view: ['apps'], q: '', page: 0, draft: {}, n: 0 } });
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
-const fresh = () => ({ v: 1, id: rid(), p: PCODE, started: new Date().toISOString(), step: 0, phase: 'read', d: {} });
 let S = load();
-// A new participant code, or ?reset=1, starts over. Otherwise a reload picks up where the person left off.
-if (!S || S.v !== 1 || Q.get('reset') === '1' || (PCODE && S.p !== PCODE)) S = fresh();
+if (!S || S.v !== 2 || Q.get('reset') === '1' || (PCODE && S.p !== PCODE) || (FORCE && S.ab !== FORCE && S.step === 0)) S = fresh();
 
-// ---------- small builders ----------
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const radio = (name, legend, opts, cls = '') => `<fieldset><legend>${legend}</legend><div class="opts ${cls}">${opts.map(([v, t]) =>
-  `<label class="opt"><input type="radio" name="${name}" value="${esc(v)}"><span>${esc(t)}</span></label>`).join('')}</div></fieldset>`;
-const multi = (name, legend, opts) => `<fieldset><legend>${legend}</legend><div class="opts">${opts.map(([v, t]) =>
-  `<label class="opt"><input type="checkbox" name="${name}" value="${esc(v)}"><span>${esc(t)}</span></label>`).join('')}</div></fieldset>`;
-const scale = (name, legend, n, lo, hi) => `<fieldset><legend>${legend}</legend><div class="opts scale">${Array.from({ length: n }, (_, i) =>
-  `<label class="opt"><input type="radio" name="${name}" value="${i + 1}"><span>${i + 1}</span></label>`).join('')}</div><div class="ends" style="max-width:${n * 52}px"><span>${lo}</span><span>${hi}</span></div></fieldset>`;
+// ---------- helpers ----------
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = id => document.getElementById(id);
+const card = $('card'), layer = $('layer');
+const radio = (name, legend, opts, cls = '') => `<fieldset><legend>${legend}</legend><div class="opts ${cls}">${opts.map(([v, t]) => `<label class="opt"><input type="radio" name="${name}" value="${esc(v)}"><span>${esc(t)}</span></label>`).join('')}</div></fieldset>`;
+const multi = (name, legend, opts) => `<fieldset><legend>${legend}</legend><div class="opts">${opts.map(([v, t]) => `<label class="opt"><input type="checkbox" name="${name}" value="${esc(v)}"><span>${esc(t)}</span></label>`).join('')}</div></fieldset>`;
+const scale = (name, legend, n, lo, hi) => `<fieldset><legend>${legend}</legend><div class="opts scale">${Array.from({ length: n }, (_, i) => `<label class="opt"><input type="radio" name="${name}" value="${i + 1}"><span>${i + 1}</span></label>`).join('')}</div><div class="ends" style="max-width:${n * 52}px"><span>${lo}</span><span>${hi}</span></div></fieldset>`;
 const text = (name, legend, ph = '') => `<fieldset><legend>${legend}</legend><textarea name="${name}" placeholder="${esc(ph)}"></textarea></fieldset>`;
-const val = name => { const e = document.querySelector(`[name="${name}"]:checked`); return e ? e.value : ''; };
-const vals = name => [...document.querySelectorAll(`[name="${name}"]:checked`)].map(e => e.value);
-const txt = name => (document.querySelector(`[name="${name}"]`)?.value || '').trim().slice(0, 600);
-const need = (...names) => names.every(n => val(n));
-const card = document.getElementById('card');
-const warn = msg => { let w = card.querySelector('.warn'); if (!w) { w = document.createElement('p'); w.className = 'warn'; card.appendChild(w); } w.textContent = msg; };
+const val = n => document.querySelector(`[name="${n}"]:checked`)?.value || '';
+const vals = n => [...document.querySelectorAll(`[name="${n}"]:checked`)].map(e => e.value);
+const txt = n => (document.querySelector(`[name="${n}"]`)?.value || '').trim().slice(0, 500);
+const need = (...ns) => ns.every(n => val(n));
+const warn = m => { let w = card.querySelector('.warn'); if (!w) { w = document.createElement('p'); w.className = 'warn'; card.appendChild(w); } w.textContent = m; };
 
-// ---------- timing ----------
+// ---------- event tracking ----------
+// Every action in the slice is logged as [seconds since the task started, what happened].
 let hiddenAt = 0;
-document.addEventListener('visibilitychange', () => {
-  if (!S.run) return;
-  if (document.hidden) hiddenAt = Date.now();
-  else if (hiddenAt) { S.run.away += Date.now() - hiddenAt; hiddenAt = 0; save(); }
-});
-const startRun = () => { S.run = { t0: Date.now(), away: 0 }; S.phase = 'run'; save(); render(); };
-const stopRun = (key, outcome, extra = {}) => {
-  if (hiddenAt) { S.run.away += Date.now() - hiddenAt; hiddenAt = 0; }
-  S.d[key] = { s: Math.round((Date.now() - S.run.t0) / 100) / 10, away: Math.round(S.run.away / 100) / 10, out: outcome, ...extra };
-  S.run = null; S.phase = 'after'; save(); render();
-};
-const next = () => { S.step++; S.phase = 'read'; save(); render(); scrollTo(0, 0); };
+const now = () => S.run ? Math.round((Date.now() - S.run.t0) / 100) / 10 : 0;
+const ev = what => { if (!S.run) return; (S.log[S.run.key] = S.log[S.run.key] || []).push([now(), what]); save(); };
+document.addEventListener('visibilitychange', () => { if (!S.run) return; if (document.hidden) { hiddenAt = Date.now(); ev('away'); } else if (hiddenAt) { S.run.away += Date.now() - hiddenAt; hiddenAt = 0; ev('back'); } });
 
-// ---------- a timed task in three phases: read, run, after ----------
-function timed({ key, head, body, task, doneLabel, questions, collect, required }) {
-  if (S.phase === 'read') {
-    card.innerHTML = `<span class="label">${head}</span>${body}<p class="task">${task}</p>
-      <p class="muted small">Read this first. When you press Start, switch to your ApplySpace tab. Come back to this tab when you're finished.</p>
-      <div class="row"><button class="btn" id="go">Start</button></div>`;
-    card.querySelector('#go').onclick = startRun;
-  } else if (S.phase === 'run') {
-    card.innerHTML = `<span class="label">${head}</span><p class="task">${task}</p>${body}
-      <div class="running"><span class="dot"></span><span>Task in progress. Do it in your ApplySpace tab, then come back here.</span></div>
-      <div class="row"><button class="btn" id="done">${doneLabel}</button><button class="btn quiet" id="stuck">I got stuck and gave up</button></div>`;
-    card.querySelector('#done').onclick = () => stopRun(key, 'done');
-    card.querySelector('#stuck').onclick = () => stopRun(key, 'gaveup');
+// ---------- the ApplySpace slice ----------
+const A = () => S.app;
+const rec = id => A().recs.find(r => r.id === id);
+const variant = () => S.run?.variant || S.ab;
+const go = (...v) => { A().view = v; A().err = ''; drawApp(); scrollTo(0, 0); };
+const toast = (msg, undo) => { layer.querySelector('.toast')?.remove(); const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg;
+  if (undo) { const b = document.createElement('button'); b.textContent = 'Undo'; b.onclick = () => { ev('c:undo'); undo(); t.remove(); }; t.appendChild(b); }
+  layer.appendChild(t); setTimeout(() => t.remove(), undo ? 7000 : 2600); };
+const dead = what => { ev('dead:' + what); toast("That part of ApplySpace isn't included in this test."); };
+const closeDlg = () => layer.querySelector('.ovl')?.remove();
+function dialog(title, body, foot = '') {
+  closeDlg(); const o = document.createElement('div'); o.className = 'ovl';
+  o.innerHTML = `<div class="dlg" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="row" style="justify-content:space-between"><h4>${esc(title)}</h4><button class="b q" data-act="close">Close</button></div>${body}${foot}</div>`;
+  o.addEventListener('click', e => { if (e.target === o) closeDlg(); }); layer.appendChild(o); o.querySelector('textarea, input, button.b:not(.q)')?.focus();
+}
+const stagePill = s => `<span class="pill ${s === 'Interviewing' ? 'i' : s === 'Result' ? 'o' : s === 'Awaiting decision' ? 'a' : ''}">${esc(s)}</span>`;
+const resumeDlg = k => dialog(RES[k].name + '.pdf', `<p class="muted">Alex Morgan · ${esc(RES[k].sub)}</p><p class="label">Selected projects, in order</p><div class="col" style="gap:6px">${RES[k].projects.map((p, i) => `<div class="quote">${i + 1}. ${esc(p)}</div>`).join('')}</div>`);
+const postingDlg = r => dialog('Saved posting', `<p class="muted small">Saved ${esc(r.submitted)} · ${esc(r.company)}</p><pre>${esc(r.posting)}</pre>`);
+
+function drawSide() {
+  const v = A().view[0], on = n => (n === 'apps' ? !['recall', 'record', 'library', 'inbox', 'calendar'].includes(v) : n === 'recall' ? ['recall', 'record'].includes(v) : v === n) ? ' aria-current="page"' : '';
+  $('side').innerHTML = `<div class="wm">ApplySpace</div><span class="label">My workspace</span>
+    <button class="nv" data-act="nav" data-arg="apps"${on('apps')}>Applications</button>
+    <button class="nv" data-act="nav" data-arg="recall"${on('recall')}>Quick Recall</button>
+    <button class="nv" data-act="nav" data-arg="library"${on('library')}>Résumé library</button>
+    <button class="nv" data-act="nav" data-arg="inbox"${on('inbox')}>Interview inbox</button>
+    <button class="nv" data-act="nav" data-arg="calendar"${on('calendar')}>Prep calendar</button>
+    <div class="who"><b>Alex Morgan</b>Graduate student · 2027</div>`;
+}
+const match = r => { const q = A().q.trim().toLowerCase(); return !q || (r.company + ' ' + r.role + ' ' + r.code).toLowerCase().includes(q); };
+function rowsHtml(kind) {
+  const all = A().recs.filter(r => (kind === 'recall' ? r.locked : true) && match(r)), per = 10, pages = Math.max(1, Math.ceil(all.length / per));
+  if (A().page >= pages) A().page = 0;
+  const page = all.slice(A().page * per, A().page * per + per);
+  const rows = page.map(r => kind === 'recall'
+    ? `<button class="tr" data-act="open-rec" data-arg="${r.id}"><span class="cr"><span class="av">${esc(r.company[0])}</span><span><b>${esc(r.role)}</b><span>${esc(r.company)} · ${esc(r.code)}</span></span></span><span></span><span><b style="font-weight:600">${esc(RES[r.resume].name)}</b><small>Submitted ${esc(r.submitted)}</small></span><span></span></button>`
+    : `<button class="tr" data-act="open-file" data-arg="${r.id}"><span class="cr"><span class="av">${esc(r.company[0])}</span><span><b>${esc(r.company)}</b><span>${esc(r.role)}</span></span></span><span>${stagePill(r.stage)}</span><span>${r.resume ? esc(RES[r.resume].name) : '<span class="muted">No résumé yet</span>'}<small>${esc(r.code)}</small></span><span>${esc(r.submitted || '–')}</span></button>`).join('');
+  return [rows || `<div class="tr"><span class="muted">No applications match “${esc(A().q)}”.</span></div>`,
+    `<span>${all.length ? A().page * per + 1 : 0}–${A().page * per + page.length} of ${all.length}</span><span class="row" style="gap:6px"><button class="b" data-act="page" data-arg="-1"${A().page ? '' : ' disabled'}>Previous</button><span>${A().page + 1} / ${pages}</span><button class="b" data-act="page" data-arg="1"${A().page < pages - 1 ? '' : ' disabled'}>Next</button></span>`];
+}
+const listHtml = (kind, head = '') => { const [rows, pager] = rowsHtml(kind); return `<div class="tbl">${head}<div id="rows">${rows}</div></div><div class="pager" id="pager">${pager}</div>`; };
+const stepper = n => `<div class="stepper">${['Capture', 'Materials', 'Your angle', 'Confirm résumé sent'].map((t, i) => `<div class="${i + 1 < n ? 'd' : i + 1 === n ? 'n' : ''}">${i + 1 < n ? '✓' : i + 1} &nbsp;${t}</div>`).join('')}</div>`;
+const fld = (label, name, ph = '', hint = '') => `<label class="f">${label}${hint ? `<small>${hint}</small>` : ''}<input class="in" data-in="${name}" value="${esc(A().draft[name] || '')}" placeholder="${esc(ph)}" autocomplete="off"></label>`;
+const area = (label, name, ph = '') => `<label class="f">${label}<textarea class="in" data-in="${name}" placeholder="${esc(ph)}">${esc(A().draft[name] || '')}</textarea></label>`;
+const errLine = () => A().err ? `<p class="err" role="alert">${esc(A().err)}</p>` : '';
+
+function drawApp() {
+  drawSide();
+  const [v, id] = A().view, r = id ? rec(id) : null, m = $('main'), V = variant();
+  if (v === 'apps') {
+    const n = A().recs.length, cnt = s => A().recs.filter(x => x.stage === s).length;
+    m.innerHTML = `<div class="pg-head"><div><h3>Applications</h3><p class="sub">${n} applications in your workspace</p></div><div class="acts">${V === 'B'
+        ? `<button class="b pri" data-act="sheet">+ Log what I just sent</button>`
+        : `<button class="b pri" data-act="later">+ Save a job for later</button><button class="b" data-act="log">Log a submitted application</button>`}</div></div>
+      <div class="stages"><button class="b on" data-act="dead" data-arg="stage">All applications<small>${n}</small></button>${['Draft', 'Submitted', 'Résumé screening', 'Interviewing', 'Awaiting decision', 'Result'].map(s => `<button class="b" data-act="dead" data-arg="stage">${s}<small>${cnt(s)}</small></button>`).join('')}</div>
+      <div class="tools"><input class="in" type="search" data-in="q" value="${esc(A().q)}" placeholder="Search company, role or application ID" aria-label="Search company, role or application ID"></div>
+      ${listHtml('apps', '<div class="tr h"><span>Company / role</span><span>Stage</span><span>Submitted résumé</span><span>Submitted</span></div>')}`;
+  } else if (v === 'recall') {
+    m.innerHTML = `<div class="pg-head"><div><h3>Quick Recall</h3><p class="sub">Find the original file while the recruiter is on the line.</p></div></div>
+      <div class="tools"><input class="in" type="search" data-in="q" value="${esc(A().q)}" placeholder="Search company, role or application ID" aria-label="Search company, role or application ID"></div>
+      ${listHtml('recall')}`;
+  } else if (v === 'record') {
+    m.innerHTML = `<button class="back" data-act="nav" data-arg="recall">‹ Quick Recall</button>
+      <div class="panel" style="flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:12px 16px;margin-bottom:12px"><span><b>${esc(r.role)}</b> &nbsp;<span class="muted">${esc(r.company)} · ${esc(r.code)}</span></span><span class="acts"><button class="b pri" data-act="dead" data-arg="prep">Interview prep pack</button><button class="b" data-act="nav" data-arg="recall">Switch role</button></span></div>
+      <div class="two"><div class="col"><div class="panel dark">
+          <div class="rec"><span class="label">The role</span><div><div class="big">${esc(r.role)}</div><div class="sub2">${esc(r.company)} · ${esc(r.code)} · Submitted ${esc(r.submitted)}</div></div></div>
+          <div class="rec"><span class="label">What you sent</span><div><span class="lockpill">🔒 As submitted</span><div class="big">${esc(RES[r.resume].name)}</div><div class="sub2">${esc(RES[r.resume].name)}.pdf</div></div></div>
+          <div class="rec"><span class="label">Why, in your words</span><div class="big">${r.why ? esc(r.why) : '<span style="opacity:.6">No note saved.</span>'}</div></div></div>
+        ${r.posting ? `<div><p class="label" style="margin-bottom:6px">From the saved posting · ${esc(r.submitted)}</p><p class="quote">${esc(r.posting.split('\n').slice(0, 5).join(' · ').slice(0, 330))}…</p></div>` : `<p class="muted">No posting saved for this role.</p>`}
+        <div class="acts"><button class="b pri" data-act="view-resume" data-arg="${r.resume}">View submitted résumé</button>${r.posting ? `<button class="b" data-act="view-posting" data-arg="${r.id}">View saved posting</button>` : ''}</div></div>
+        <div class="panel dash"><span class="label">Next step</span>${stagePill(r.stage)}<h4>Application status</h4><span>${esc(r.stage)}</span><button class="b" data-act="dead" data-arg="brief" style="align-self:flex-start">Interview brief</button></div></div>`;
+  } else if (v === 'file') {
+    m.innerHTML = `<button class="back" data-act="nav" data-arg="apps">‹ Applications</button>
+      <div class="pg-head"><div><h3>${esc(r.role)}</h3><p class="sub">${esc(r.company)} · ${esc(r.code)}</p></div><div class="acts"><button class="b pri" data-act="dead" data-arg="prep">Interview prep pack</button>${r.locked ? `<button class="b" data-act="open-rec" data-arg="${r.id}">Quick Recall</button>` : `<button class="b" data-act="confirm-top" data-arg="${r.id}">Confirm résumé sent</button>`}</div></div>
+      <div class="two"><div class="col">
+        <div class="panel"><div class="row" style="justify-content:space-between"><h4>Application file</h4>${stagePill(r.stage)}</div><div class="kv"><span>Captured</span><span>${esc(r.captured || r.submitted)}</span><span>Work arrangement</span><span>Unspecified</span><span>Submitted</span><span>${esc(r.submitted || '–')}</span></div>
+          <div class="acts">${r.posting ? `<button class="b" data-act="view-posting" data-arg="${r.id}">View posting</button>` : `<button class="b" data-act="add-posting" data-arg="${r.id}">Add saved posting</button>`}</div></div>
+        <div class="panel"><h4>Résumé</h4>${r.locked ? '<p class="muted small">Uploading a new version keeps the submitted résumé on file.</p>' : ''}
+          <div class="panel dash" style="flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap"><span><b>Attach a résumé to this role</b><br><span class="muted small">PDF or DOCX · Up to 8 MB</span></span><button class="b" data-act="attach" data-arg="${r.id}">Choose résumé file</button></div>
+          ${r.resume ? `<div><b>${esc(RES[r.resume].name)}</b><br><span class="muted small">${esc(RES[r.resume].name)}.pdf · ${r.locked ? 'Submitted résumé' : 'Selected résumé'}</span></div>` : ''}</div></div>
+        <div class="col">${r.locked
+          ? `<div class="panel dark"><span class="label">Confirmed submission</span><h4>${esc(RES[r.resume].name)}</h4><p>${esc(r.why || 'No application note saved.')}</p><button class="b" data-act="open-rec" data-arg="${r.id}" style="align-self:flex-start">Open submission</button></div>`
+          : `<div class="panel dash"><span class="label">${r.stage === 'Draft' ? 'Saved for later' : 'Submission logged'} · résumé pending</span><h4>Submitted résumé unconfirmed</h4><p>${esc(r.why || 'No application note saved.')}</p><button class="b" data-act="confirm-top" data-arg="${r.id}" style="align-self:flex-start">Choose résumé</button></div>`}
+          <div class="panel"><h4>Manage application</h4><div class="acts"><button class="b" data-act="dead" data-arg="edit">Edit application details</button><button class="b" data-act="dead" data-arg="stage">Update stage</button><button class="b danger" data-act="dead" data-arg="delete">Delete file</button></div></div></div></div>`;
+  } else if (v === 'log') {
+    m.innerHTML = `<button class="back" data-act="nav" data-arg="apps">‹ Applications</button><div class="pg-head"><div><h3>Log a submitted application</h3><p class="sub">Record an application and add its submitted materials whenever you have them.</p></div></div>
+      <div class="panel"><div class="g2">${fld('Company', 'company')}${fld('Role', 'role')}</div><div class="g2"><label class="f">Date submitted<input class="in" value="12/06/2026" readonly></label><label class="f">Hiring stage<select class="in" data-in="stage"><option>Submitted</option><option>Résumé screening</option><option>Interviewing</option></select></label></div>
+        ${fld('Job posting link', 'link', '', 'Optional')}${errLine()}<div class="acts"><button class="b pri" data-act="save-app">Save application</button><button class="b q" data-act="clear">Clear draft</button></div></div>`;
+  } else if (v === 'later') {
+    m.innerHTML = `<button class="back" data-act="nav" data-arg="apps">‹ Applications</button><div class="pg-head"><div><h3>Save a job for later</h3><p class="sub">Save the posting as it reads today.</p></div><div class="acts"><button class="b" data-act="log">Log a submitted application</button></div></div>
+      <div class="col"><div class="panel">${fld('Job posting URL', 'url', 'https://...')}${A().imp ? `<p class="err">This site isn't supported yet. Paste the description below.</p>` : ''}<div class="acts"><button class="b pri" data-act="import">Import from link</button></div></div>
+      <div class="panel"><h4>Enter manually</h4>${area('Job posting', 'jd', 'Paste the job description')}${fld('Source link or name', 'source')}<div class="g2">${fld('Company', 'company')}${fld('Role', 'role')}</div>${errLine()}<div class="acts"><button class="b pri" data-act="save-later">Review details</button><button class="b q" data-act="clear">Clear draft</button></div></div></div>`;
+  } else if (v === 'materials') {
+    const sel = A().draft.sel || r.resume || '';
+    m.innerHTML = `<button class="back" data-act="open-file" data-arg="${r.id}">‹ Application file</button><div class="pg-head"><div><h3>Application materials</h3><p class="sub">${esc(r.company)} · ${esc(r.role)} · ${esc(r.code)}</p></div></div>${stepper(2)}
+      <div class="two"><div class="col"><div class="row" style="justify-content:space-between"><h4 style="font:400 26px/1 var(--serif);margin:0">Résumé library</h4><button class="b" data-act="dead" data-arg="add-library">Add to résumé library</button></div>
+        ${Object.keys(RES).map(k => `<div class="ver ${sel === k ? 'sel' : ''}"><span class="label">PDF version</span><b>${esc(RES[k].name)}</b><span class="muted small">${esc(RES[k].name)}.pdf</span><div class="acts"><button class="b" data-act="view-resume" data-arg="${k}">Preview</button><button class="b ${sel === k ? '' : 'pri'}" data-act="select" data-arg="${k}">${sel === k ? 'Selected' : 'Select'}</button></div></div>`).join('')}</div>
+        <div class="panel dash"><span class="label">Application folder · ${esc(r.code)}</span><h4>${sel ? esc(RES[sel].name) : 'No résumé selected'}</h4><p class="muted">${sel ? 'Selected for this application.' : 'Select the version you sent.'}</p>${errLine()}<button class="b pri" data-act="to-angle" data-arg="${r.id}" style="align-self:flex-start">Continue to your angle</button></div></div>`;
+  } else if (v === 'angle') {
+    m.innerHTML = `<button class="back" data-act="open-file" data-arg="${r.id}">‹ Application file</button><div class="pg-head"><div><h3>Your angle</h3><p class="sub">${esc(r.company)} · ${esc(r.role)} · ${esc(r.code)}</p></div></div>${stepper(3)}
+      <div class="two"><div class="panel"><label class="f">Why this version for this role?<small>Optional</small><textarea class="in" data-in="why" placeholder="Write a sentence you’ll want to remember when they call.">${esc(A().draft.why || '')}</textarea></label><div class="acts"><button class="b pri" data-act="to-review" data-arg="${r.id}">Save &amp; review</button></div></div>
+        <div class="panel dash"><span class="label">In your folder</span><h4>${esc(RES[A().draft.sel || r.resume].name)}</h4><button class="b" data-act="view-resume" data-arg="${A().draft.sel || r.resume}" style="align-self:flex-start">Preview version</button></div></div>`;
+  } else if (v === 'review') {
+    const k = A().draft.sel || r.resume;
+    m.innerHTML = `<button class="back" data-act="open-file" data-arg="${r.id}">‹ Application file</button><div class="pg-head"><div><h3>Review résumé</h3><p class="sub">${esc(r.company)} · ${esc(r.role)} · ${esc(r.code)}</p></div></div>${stepper(4)}
+      <div class="two"><div class="panel"><span class="label">Selected résumé</span><div class="ver"><span class="label">Résumé</span><h4 style="font:400 26px/1.1 var(--serif);margin:0">${esc(RES[k].name)}</h4><span class="muted small">${esc(RES[k].name)}.pdf</span></div>
+          <div class="acts"><button class="b" data-act="view-resume" data-arg="${k}">Preview résumé</button>${r.posting ? `<button class="b" data-act="view-posting" data-arg="${r.id}">Saved posting</button>` : ''}</div>
+          <span class="label">Your note</span><p class="quote">${A().draft.why ? esc(A().draft.why) : '<span class="muted">No note.</span>'}</p></div>
+        <div class="panel"><h4>Record what you sent</h4><p class="muted">After you apply with the employer, confirm the résumé you sent. ApplySpace keeps this version even if you upload a newer one.</p>
+          <label class="f">Date submitted<input class="in" value="12/06/2026" readonly></label><label class="check"><input type="checkbox" data-in="chk"${A().draft.chk ? ' checked' : ''}><span>I submitted this résumé for this role.</span></label>${errLine()}
+          <button class="b pri" data-act="confirm" data-arg="${r.id}" style="align-self:flex-start">Confirm résumé sent</button></div></div>`;
+  } else if (v === 'sheet') {
+    const sel = A().draft.sel || 'pm4';
+    m.innerHTML = `<button class="back" data-act="nav" data-arg="apps">‹ Applications</button><div class="pg-head"><div><h3>Log what I just sent</h3><p class="sub">One record of this application, exactly as it went out.</p></div></div>
+      <div class="panel dash" style="max-width:640px;background:var(--surface)">${area('Paste the job posting', 'jd', 'Paste the description here. ApplySpace reads the company and role from it.')}
+        <div class="g2">${fld('Company', 'company')}${fld('Role', 'role')}</div>
+        <div class="f">Résumé you sent<div class="chips">${Object.keys(RES).map(k => `<button class="chip" data-act="b-select" data-arg="${k}" aria-pressed="${sel === k}">${esc(RES[k].short)}${k === 'pm4' ? ' · last used' : ''}</button>`).join('')}</div></div>
+        ${fld('Why, in one line', 'why', 'What did you lead with?', 'Optional')}${errLine()}
+        <div class="acts"><button class="b pri" data-act="b-lock">Lock what I sent</button></div><p class="muted small">Locking keeps this version even if you upload a newer résumé later.</p></div>`;
   } else {
-    card.innerHTML = `<span class="label">${head} · a few questions</span>${questions}<div class="row"><button class="btn" id="n">Continue</button></div>`;
-    card.querySelector('#n').onclick = () => {
-      if (!need(...required)) return warn('Please answer each question to continue.');
-      Object.assign(S.d[key], collect()); next();
-    };
+    const names = { library: 'Résumé library', inbox: 'Interview inbox', calendar: 'Prep calendar' };
+    m.innerHTML = `<div class="pg-head"><div><h3>${names[v]}</h3></div></div>${v === 'library'
+      ? `<div class="col" style="max-width:560px">${Object.keys(RES).map(k => `<div class="ver"><span class="label">PDF version</span><b>${esc(RES[k].name)}</b><div class="acts"><button class="b" data-act="view-resume" data-arg="${k}">Preview</button></div></div>`).join('')}</div>`
+      : `<p class="muted">This part of ApplySpace isn't included in this test.</p>`}`;
   }
 }
-const postingBlock = which => `<div><p class="label" style="margin-bottom:6px">The posting, as it appears today</p><div class="posting" id="posting">${esc(POSTING[which])}</div>
-  <div class="row" style="margin-top:8px"><button class="btn sec" id="copyp" type="button">Copy posting text</button><span class="muted small" id="copied"></span></div></div>`;
-const bindCopy = which => { const b = card.querySelector('#copyp'); if (b) b.onclick = async () => {
-  try { await navigator.clipboard.writeText(POSTING[which]); card.querySelector('#copied').textContent = 'Copied.'; }
-  catch (e) { const r = document.createRange(); r.selectNodeContents(card.querySelector('#posting')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); card.querySelector('#copied').textContent = 'Selected. Press Ctrl or Cmd + C.'; }
-}; };
-const saveQs = scale('ease', 'How easy or hard was that?', 7, 'Very hard', 'Very easy') +
-  scale('conf', 'How sure are you that ApplySpace now holds exactly what you sent?', 5, 'Not sure', 'Certain');
+
+const newRec = (company, role, stage) => { A().n++; const r = { id: 'n' + A().n, code: code4(company || 'XX', 40 + A().n), company, role, stage, resume: null, submitted: stage === 'Draft' ? '' : TODAY, captured: TODAY, why: '', posting: null, locked: false, made: S.run?.key || '' }; A().recs.unshift(r); return r; };
+const parsePosting = t => { const l = t.split('\n').map(x => x.trim()).filter(Boolean); return l.length < 2 ? null : { role: l[0].split(',')[0].slice(0, 60), company: l[1].split('·')[0].trim().slice(0, 40) }; };
+const lockRec = (r, k, why) => { r.resume = k; r.why = why || ''; r.locked = true; r.stage = r.stage === 'Draft' ? 'Submitted' : r.stage; r.submitted = TODAY; ev('locked:' + k); };
+
+function act(name, arg) {
+  const D = A().draft, r = arg && rec(arg);
+  switch (name) {
+    case 'nav': A().q = ''; A().page = 0; A().draft = {}; return go(arg);
+    case 'dead': return dead(arg);
+    case 'close': return closeDlg();
+    case 'page': A().page += +arg; return drawApp();
+    case 'open-file': A().draft = {}; return go('file', arg);
+    case 'open-rec': return go('record', arg);
+    case 'view-resume': return resumeDlg(arg);
+    case 'view-posting': return postingDlg(r);
+    case 'log': A().draft = {}; return go('log');
+    case 'later': A().draft = {}; A().imp = false; return go('later');
+    case 'sheet': A().draft = {}; return go('sheet');
+    case 'clear': A().draft = {}; return drawApp();
+    case 'import': A().imp = true; return drawApp();
+    case 'save-app': if (!D.company?.trim() || !D.role?.trim()) { A().err = 'Enter the company and the role.'; return drawApp(); }
+      { const n = newRec(D.company.trim(), D.role.trim(), D.stage || 'Submitted'); A().draft = {}; return go('file', n.id); }
+    case 'save-later': if (!D.company?.trim() || !D.role?.trim()) { A().err = 'Enter the company and the role.'; return drawApp(); }
+      { const n = newRec(D.company.trim(), D.role.trim(), 'Draft'); n.posting = D.jd?.trim() || null; A().draft = {}; return go('file', n.id); }
+    case 'add-posting': return dialog('Add saved posting', `<label class="f">Job description<textarea class="in" id="dlg-jd" style="min-height:180px"></textarea></label><label class="f">Source link or name<input class="in" id="dlg-src"></label>`, `<div class="acts"><button class="b pri" data-act="save-posting" data-arg="${arg}">Save posting</button></div>`);
+    case 'save-posting': { const t = $('dlg-jd').value.trim(); if (!t) return; r.posting = t; closeDlg(); toast('Posting saved'); return drawApp(); }
+    case 'attach': return dialog('Choose a file', `<p class="muted small">Documents › Résumés</p>${Object.keys(RES).map(k => `<button class="b" data-act="attach-file" data-arg="${arg}|${k}" style="text-align:left">📄 ${esc(RES[k].name)}.pdf</button>`).join('')}`);
+    case 'attach-file': { const [idv, k] = arg.split('|'); const x = rec(idv); if (!x.locked) x.resume = k; closeDlg(); toast(x.locked ? 'Added as a new version. The submitted résumé is unchanged.' : 'Résumé attached'); return drawApp(); }
+    case 'confirm-top': A().draft = { sel: r.resume || '' }; return go('materials', arg);
+    case 'select': D.sel = arg; return drawApp();
+    case 'to-angle': if (!(D.sel || r.resume)) { A().err = 'Select a résumé first.'; return drawApp(); } return go('angle', arg);
+    case 'to-review': return go('review', arg);
+    case 'confirm': if (!D.chk) { A().err = 'Tick the box to confirm this is the résumé you sent.'; return drawApp(); }
+      lockRec(r, D.sel || r.resume, D.why?.trim()); A().draft = {}; go('record', arg); return toast('Submitted résumé confirmed');
+    case 'b-select': D.sel = arg; return drawApp();
+    case 'b-lock': if (!D.company?.trim() || !D.role?.trim()) { A().err = 'Add the company and the role.'; return drawApp(); }
+      { const n = newRec(D.company.trim(), D.role.trim(), 'Submitted'); n.posting = D.jd?.trim() || null; lockRec(n, D.sel || 'pm4', D.why?.trim()); const keep = { ...D }; A().draft = {};
+        go('record', n.id); return toast('Locked', () => { A().recs = A().recs.filter(x => x.id !== n.id); A().draft = keep; go('sheet'); }); }
+  }
+}
+// one listener for every control in the slice
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || $('lab').hidden || b.disabled) return;
+  const a = b.dataset.act, g = b.dataset.arg || '';
+  if (a !== 'dead') ev('c:' + a + (g ? ':' + g : ''));
+  act(a, g); save();
+});
+document.addEventListener('input', e => {
+  const el = e.target.closest('[data-in]'); if (!el || $('lab').hidden) return;
+  const n = el.dataset.in, D = A().draft;
+  if (n === 'q') { if (!A().q && el.value) ev('search'); A().q = el.value; A().page = 0; const [rows, pager] = rowsHtml(A().view[0] === 'recall' ? 'recall' : 'apps'); $('rows').innerHTML = rows; $('pager').innerHTML = pager; return save(); }
+  if (n === 'chk') { D.chk = el.checked; ev('chk:' + (el.checked ? 1 : 0)); return save(); }
+  if (!D[n] && el.value) ev('in:' + n);
+  D[n] = el.value;
+  if (n === 'jd' && A().view[0] === 'sheet') { const p = parsePosting(el.value); if (p) { ['company', 'role'].forEach(k => { if (!D[k]) { D[k] = p[k]; const i = document.querySelector(`[data-in="${k}"]`); if (i) i.value = p[k]; ev('auto:' + k); } }); } }
+  save();
+});
+document.addEventListener('paste', e => { const el = e.target.closest?.('[data-in], #dlg-jd'); if (el && S.run) ev('paste:' + (el.dataset.in || 'jd')); });
+
+// ---------- tasks ----------
+const TASKS = {
+  t1: { n: 'Task 1 of 3', posting: 'ux', done: "I'm done",
+    brief: `<p>Alex has used ApplySpace all semester, so the workspace already holds 14 applications.</p><p>A few minutes ago you applied for the <b>UX Research Intern</b> role at Figma, on Figma's careers site. You sent your <b>Research v2</b> résumé and led with your <b>Campus Transit Study</b>.</p>`,
+    task: 'Make sure that weeks from now you could pull up exactly what you sent for this role.',
+    short: 'You just applied for <b>UX Research Intern at Figma</b> with your <b>Research v2</b> résumé, leading with the Campus Transit Study. Make sure you could pull up exactly what you sent, weeks from now.' },
+  t2: { n: 'Task 2 of 3', done: 'I have the answer',
+    brief: `<p>Three weeks pass. You're walking out of class when your phone rings.</p><p><i>“Hi Alex, this is Jordan from Figma. I'm calling about your <b>Product Management Intern</b> application.”</i></p>`,
+    task: 'Find out which résumé Jordan received and which project you led with.',
+    short: 'Jordan from Figma is calling about your <b>Product Management Intern</b> application. Find which résumé Jordan received and which project you led with.' },
+  t3: { n: 'Task 3 of 3', done: 'I have the answer',
+    brief: `<p><i>“What drew you to this team?”</i> Jordan asks. You go to check the posting, but Figma has taken it down.</p>`,
+    task: 'Find which team the Product Management Intern role is on, and where it is based.',
+    short: 'Figma took the posting down. Find which <b>team</b> the Product Management Intern role is on, and <b>where it is based</b>.' },
+  t4: { n: 'One more', posting: 'notion', done: "I'm done",
+    brief: `<p>Here is a different way saving could work.</p><p>You just applied for a <b>Design Program Intern</b> role at Notion with your <b>PM v4</b> résumé, leading with <b>BuildGuide</b>.</p>`,
+    task: 'Save this application so you could pull up exactly what you sent.',
+    short: 'You just applied for <b>Design Program Intern at Notion</b> with your <b>PM v4</b> résumé, leading with BuildGuide. Save it so you could pull up exactly what you sent.' }
+};
+function startTask(key) {
+  S.run = { key, t0: Date.now(), away: 0, variant: key === 't4' ? (S.ab === 'A' ? 'B' : 'A') : S.ab };
+  if (key !== 't3') { A().view = ['apps']; A().q = ''; A().page = 0; A().draft = {}; A().err = ''; }
+  S.phase = 'run'; ev('start'); save(); render();
+}
+function endTask(out) {
+  const { key, variant: V } = S.run, log = S.log[key] || [], clicks = log.filter(([, w]) => /^c:|^chk|^dead/.test(w)).length;
+  ev(out); if (hiddenAt) { S.run.away += Date.now() - hiddenAt; hiddenAt = 0; }
+  const base = { s: now(), away: Math.round(S.run.away / 100) / 10, out, clicks };
+  if (key === 't1' || key === 't4') {
+    const made = A().recs.filter(r => r.made === key), r = made.find(x => x.locked) || made[0], t = (log.find(([, w]) => w.startsWith('locked')) || [])[0];
+    Object.assign(base, { ab: V, made: made.length, locked: !!r?.locked, tl: t ?? null, posting: !!r?.posting, resume: r?.resume || '', why: (r?.why || '').length, co: r?.company || '', role: r?.role || '',
+      entry: (log.find(([, w]) => /^c:(log|later|sheet)$/.test(w)) || [, ''])[1].slice(2) });
+  } else {
+    const opens = log.filter(([, w]) => /^c:open-(rec|file):/.test(w)).map(([, w]) => w.split(':')[2]);
+    Object.assign(base, { first: (log.find(([, w]) => /^c:nav|^search|^c:open|^c:page/.test(w)) || [, ''])[1], searched: log.some(([, w]) => w === 'search'), opens: opens.length, wrongFirst: opens.length ? opens[0] !== TARGET : null,
+      vp: log.some(([, w]) => w.startsWith('c:view-posting')), vr: log.some(([, w]) => w.startsWith('c:view-resume')) });
+  }
+  S.d[key] = base; S.run = null; closeDlg(); layer.innerHTML = ''; S.step++; S.phase = 'read'; save(); render(); scrollTo(0, 0);
+}
+function drawTaskbar() {
+  const t = TASKS[S.run.key];
+  $('taskbar').innerHTML = `<div><span class="label">${t.n}</span><p class="tk">${t.short}</p></div>
+    <div class="tb-acts">${t.posting ? `<button class="tb" id="tb-post" aria-expanded="false">Show the posting</button>` : ''}<button class="tb go" id="tb-done">${t.done}</button><button class="tb" id="tb-stuck">I'm stuck</button></div>
+    <div class="drawer" id="drawer" hidden>${t.posting ? `<pre id="drawer-text">${esc(POSTING[t.posting])}</pre><div class="row"><button class="tb" id="tb-copy">Copy posting text</button><span id="tb-copied" class="small"></span></div>` : ''}</div>`;
+  $('tb-done').onclick = () => endTask('done');
+  $('tb-stuck').onclick = () => endTask('stuck');
+  if (t.posting) {
+    $('tb-post').onclick = () => { const d = $('drawer'); d.hidden = !d.hidden; $('tb-post').setAttribute('aria-expanded', String(!d.hidden)); $('tb-post').textContent = d.hidden ? 'Show the posting' : 'Hide the posting'; ev(d.hidden ? 'post:hide' : 'post:show'); };
+    $('tb-copy').onclick = async () => { ev('post:copy');
+      try { await navigator.clipboard.writeText(POSTING[t.posting]); $('tb-copied').textContent = 'Copied.'; }
+      catch (e) { const r = document.createRange(); r.selectNodeContents($('drawer-text')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $('tb-copied').textContent = 'Selected. Press Ctrl or Cmd + C.'; } };
+  }
+}
 
 // ---------- steps ----------
+const next = () => { S.step++; S.phase = 'read'; save(); render(); scrollTo(0, 0); };
+const lab = key => ({ lab: key, render() {
+  const t = TASKS[key];
+  card.innerHTML = `<span class="label">${t.n}</span>${t.brief}<p class="task">${t.task}</p>
+    <p class="muted small">You'll do this in ApplySpace on the next screen. The task stays at the top. Press the button there when you're finished, or if you get stuck.</p>
+    <div class="row"><button class="btn" id="go">Start</button>${key === 't4' ? '<button class="btn quiet" id="skip">Skip this</button>' : ''}</div>`;
+  $('go').onclick = () => startTask(key);
+  if (key === 't4') $('skip').onclick = () => { S.d.t4 = { skipped: true }; S.step += 2; save(); render(); };
+} });
+const ask = (key, title, html, required, collect) => ({ render() {
+  card.innerHTML = `<h2>${title}</h2>${html}<div class="row"><button class="btn" id="n">Continue</button></div>`;
+  $('n').onclick = () => { if (!need(...required)) return warn('Please answer each question to continue.'); Object.assign(S.d[key] = S.d[key] || {}, collect()); next(); };
+} });
+
 const STEPS = [
-  { name: 'Welcome', render() {
+  { render() {
     card.innerHTML = `<h1>Thanks for helping.</h1>
-      <p>We're a student team testing a class prototype for keeping track of job applications. We're testing the design, not you, so nothing you do is wrong.</p>
-      <p>It takes about 10 minutes and needs a <b>laptop or desktop</b>. You'll use a made-up person's materials, never your own.</p>
-      <p class="muted small">We record your answers and how long each task takes. No name, no account, nothing from your own job search. Nothing is sent automatically: at the end you get a results code to send back to the person who invited you. You can stop at any time.</p>
-      ${innerWidth < 700 ? '<p class="warn">This looks like a phone. The test needs a laptop: you will upload two files and switch between tabs.</p>' : ''}
+      <p>We're a student team testing a class prototype called ApplySpace, a tool for keeping track of job applications. We're testing the design, not you, so nothing you do is wrong.</p>
+      <p>It takes about <b>6 minutes</b>. A laptop works best. You'll play a made-up student with made-up applications, never your own.</p>
+      <p class="muted small">We record your answers, what you click inside the prototype, and how long each task takes. No name and no account. At the end you get a results code to send back to the person who invited you. You can stop at any time.</p>
       <label class="check"><input type="checkbox" id="agree"><span>I agree to take part.</span></label>
       <div class="row"><button class="btn" id="n">Begin</button></div>`;
-    card.querySelector('#n').onclick = () => { if (!card.querySelector('#agree').checked) return warn('Tick the box to begin.'); S.d.w = innerWidth; next(); };
+    $('n').onclick = () => { if (!$('agree').checked) return warn('Tick the box to begin.'); S.d.w = innerWidth; next(); };
   } },
-  { name: 'About you', render() {
+  { render() {
     card.innerHTML = `<h2>First, about you</h2>` +
       radio('who', 'You are', [['ug', 'Undergraduate'], ['grad', 'Graduate student'], ['rg', 'Recent graduate'], ['other', 'Other']]) +
       radio('apps', 'Job or internship applications you sent in the past 6 months', [['0', 'None'], ['1-4', '1–4'], ['5-9', '5–9'], ['10-29', '10–29'], ['30+', '30 or more']]) +
       multi('track', 'How do you keep track of them today? Pick all that apply.', [['sheet', 'Spreadsheet'], ['notes', 'Notes or docs'], ['email', 'Email only'], ['app', 'A tracker app'], ['memory', 'Memory'], ['none', "I don't"]]) +
       radio('tailor', 'Do you change your résumé for different roles?', [['usually', 'Usually'], ['sometimes', 'Sometimes'], ['rarely', 'Rarely or never']]) +
       `<div class="row"><button class="btn" id="n">Continue</button></div>`;
-    card.querySelector('#n').onclick = () => { if (!need('who', 'apps', 'tailor')) return warn('Please answer each question to continue.');
-      S.d.bg = { who: val('who'), apps: val('apps'), track: vals('track'), tailor: val('tailor') }; next(); };
+    $('n').onclick = () => { if (!need('who', 'apps', 'tailor')) return warn('Please answer each question to continue.'); S.d.bg = { who: val('who'), apps: val('apps'), track: vals('track'), tailor: val('tailor') }; next(); };
   } },
-  { name: 'Set up', render() {
-    card.innerHTML = `<h2>For this test, you are Alex</h2>
-      <p>Alex is a graduate student applying to internships. Today Alex applied to <b>two roles at Figma</b>, with a different résumé for each.</p>
-      <p><b>1. Download both résumés.</b> You'll need the files in a moment.</p>
-      <div class="files">
-        <div class="file"><span class="label">Sent for the PM role</span><b>Alex_Morgan_Resume_PM_v4.pdf</b><a class="btn sec" href="files/Alex_Morgan_Resume_PM_v4.pdf" download>Download</a></div>
-        <div class="file"><span class="label">Sent for the research role</span><b>Alex_Morgan_Resume_Research_v2.pdf</b><a class="btn sec" href="files/Alex_Morgan_Resume_Research_v2.pdf" download>Download</a></div>
-      </div>
-      <p><b>2. Open ApplySpace in a new tab</b> and choose “Continue as guest”. Then come back to this tab.</p>
-      <div class="row"><a class="btn sec" href="${APP}" target="_blank" rel="noopener">Open ApplySpace ↗</a></div>
-      <label class="check"><input type="checkbox" id="ready"><span>I have both files, and ApplySpace is open in another tab.</span></label>
-      <div class="row"><button class="btn" id="n">Continue</button></div>`;
-    card.querySelector('#n').onclick = () => { if (!card.querySelector('#ready').checked) return warn('Tick the box once both are ready.'); next(); };
+  { render() {
+    card.innerHTML = `<h2>For the next few minutes, you are Alex</h2>
+      <p>Alex is a graduate student applying to summer internships, with a slightly different résumé for different kinds of roles.</p>
+      <p>Alex keeps every application in ApplySpace. You'll get three short tasks. Do each one the way you naturally would. There is no trick, and you can't break anything.</p>
+      <div class="row"><button class="btn" id="n">Show me the first task</button></div>`;
+    $('n').onclick = next;
   } },
-  { name: 'Task 1', render() {
-    timed({ key: 's1', head: 'Task 1 of 4',
-      body: `<p>A few minutes ago you applied for the <b>Product Management Intern</b> role on Figma's careers site. You sent <b>Alex_Morgan_Resume_PM_v4.pdf</b> and led with your Accessible Editor project.</p>` + postingBlock('pm'),
-      task: 'In ApplySpace, do whatever you would do so that weeks from now you could pull up exactly what you sent for this role.',
-      doneLabel: "I'm done", questions: saveQs, required: ['ease', 'conf'], collect: () => ({ ease: +val('ease'), conf: +val('conf') }) });
-    bindCopy('pm');
-  } },
-  { name: 'Task 2', render() {
-    timed({ key: 's2', head: 'Task 2 of 4',
-      body: `<p>You also applied for the <b>UX Research Intern</b> role at Figma. For this one you sent <b>Alex_Morgan_Resume_Research_v2.pdf</b> and led with your Campus Transit Study.</p>` + postingBlock('ux'),
-      task: 'Do the same for this application.',
-      doneLabel: "I'm done", questions: saveQs, required: ['ease', 'conf'], collect: () => ({ ease: +val('ease'), conf: +val('conf') }) });
-    bindCopy('ux');
-  } },
-  { name: 'Task 3', render() {
-    timed({ key: 'r', head: 'Task 3 of 4 · three weeks later',
-      body: `<p>Three weeks have passed and you've sent a dozen more applications. Your phone rings.</p><p><i>“Hi Alex, this is Jordan from Figma. I'm calling about your <b>Product Management Intern</b> application.”</i></p>`,
-      task: 'Using ApplySpace, find out which résumé Jordan received and which project it leads with.',
-      doneLabel: 'I have the answer',
-      questions: radio('resume', 'Which résumé did Figma receive for the Product Management Intern role?', [['pm4', 'PM · v4'], ['res2', 'Research · v2'], ['pm3', 'PM · v3'], ['ns', 'Not sure']]) +
-        radio('proj', 'Which project does that résumé lead with?', [['ae', 'Accessible Editor'], ['cts', 'Campus Transit Study'], ['bg', 'BuildGuide'], ['ns', 'Not sure']]) +
-        scale('conf', 'How confident are you in those answers?', 5, 'Guessing', 'Certain'),
-      required: ['resume', 'proj', 'conf'], collect: () => ({ resume: val('resume'), proj: val('proj'), conf: +val('conf') }) });
-  } },
-  { name: 'Task 4', render() {
-    timed({ key: 'jd', head: 'Task 4 of 4 · still on the call',
-      body: `<p><i>“What drew you to this team?”</i> Jordan asks. You go to check the posting, but Figma has taken it down.</p>`,
-      task: 'Using ApplySpace, find which team the Product Management Intern role is on, and where it is based.',
-      doneLabel: 'I have the answer',
-      questions: radio('team', 'Which team is the role on?', [['ea', 'Editor Accessibility'], ['fe', 'FigJam Education'], ['dm', 'Dev Mode'], ['ns', 'Not sure, or I could not find it']]) +
-        radio('loc', 'Where is it based?', [['sf3', 'San Francisco, hybrid, 3 days in office'], ['ny2', 'New York, hybrid, 2 days in office'], ['remote', 'Remote'], ['ns', 'Not sure, or I could not find it']]),
-      required: ['team', 'loc'], collect: () => ({ team: val('team'), loc: val('loc') }) });
-  } },
-  { name: 'Your view', render() {
-    card.innerHTML = `<h2>Almost done</h2>` +
-      text('meaning', 'ApplySpace marked a record “As submitted”. What do you think that means?', 'In your own words. Skip it if you never saw this.') +
-      scale('trust', 'Would you trust this record during a real recruiter call?', 5, 'No', 'Completely') +
+  lab('t1'),
+  ask('t1', 'About that task', scale('ease', 'How easy or hard was that?', 7, 'Very hard', 'Very easy') +
+    radio('frozen', 'Next week you upload a newer version of that résumé. Then Figma calls about this application. Which résumé does ApplySpace show as the one you sent?', [['old', 'The one I recorded today'], ['new', 'The newer one'], ['ns', 'Not sure']]) +
+    scale('conf', 'How sure are you that ApplySpace now holds exactly what you sent?', 5, 'Not sure', 'Certain'), ['ease', 'frozen', 'conf'], () => ({ ease: +val('ease'), frozen: val('frozen'), conf: +val('conf') })),
+  lab('t2'),
+  ask('t2', 'What did you find?', radio('resume', 'Which résumé did Figma receive for the Product Management Intern role?', [['pm4', 'PM · v4'], ['pm3', 'PM · v3'], ['res2', 'Research · v2'], ['ns', 'Not sure']]) +
+    radio('proj', 'Which project did you lead with?', [['ae', 'Accessible Editor'], ['cts', 'Campus Transit Study'], ['bg', 'BuildGuide'], ['ns', 'Not sure']]) +
+    scale('conf', 'How confident are you in those answers?', 5, 'Guessing', 'Certain'), ['resume', 'proj', 'conf'], () => ({ resume: val('resume'), proj: val('proj'), conf: +val('conf') })),
+  lab('t3'),
+  ask('t3', 'What did you find?', radio('team', 'Which team is the role on?', [['ea', 'Editor Accessibility'], ['fe', 'FigJam Education'], ['dm', 'Dev Mode'], ['ns', 'Not sure, or I could not find it']]) +
+    radio('loc', 'Where is it based?', [['sf3', 'San Francisco, hybrid, 3 days in office'], ['ny2', 'New York, hybrid, 2 days in office'], ['remote', 'Remote'], ['ns', 'Not sure, or I could not find it']]), ['team', 'loc'], () => ({ team: val('team'), loc: val('loc') })),
+  { render() {
+    card.innerHTML = `<h2>Almost done</h2>` + scale('trust', 'Would you trust this record during a real recruiter call?', 5, 'No', 'Completely') +
       radio('every', 'Would you save your own applications this way?', [['all', 'Yes, every one'], ['some', 'Only the important ones'], ['no', 'No']]) +
-      text('why', 'Why?', '') + text('confusing', 'What was the most confusing moment?', '') +
-      `<div class="row"><button class="btn" id="n">Continue</button></div>`;
-    card.querySelector('#n').onclick = () => { if (!need('trust', 'every')) return warn('Please answer the two rating questions to continue.');
-      S.d.view = { meaning: txt('meaning'), trust: +val('trust'), every: val('every'), why: txt('why'), confusing: txt('confusing') }; next(); };
+      text('why', 'Why?') + text('confusing', 'What was the most confusing moment?') + `<div class="row"><button class="btn" id="n">Continue</button></div>`;
+    $('n').onclick = () => { if (!need('trust', 'every')) return warn('Please answer the two rating questions to continue.'); S.d.view = { trust: +val('trust'), every: val('every'), why: txt('why'), confusing: txt('confusing') }; next(); };
   } },
-  { name: 'One more idea', optional: true, render() {
-    if (S.phase === 'read') {
-      card.innerHTML = `<span class="label">Optional · 1 minute</span><h2>One more idea</h2>
-        <p>Here is a different way saving could work. Imagine you just applied for a <b>Design Program Intern</b> role at Notion with your PM résumé, because the role involves running a student program.</p>
-        <p class="task">Save this application.</p>
-        <div class="row"><button class="btn" id="go">Show me</button><button class="btn quiet" id="skip">Skip this</button></div>`;
-      card.querySelector('#go').onclick = startRun;
-      card.querySelector('#skip').onclick = () => { S.d.b = { skipped: true }; next(); };
-    } else if (S.phase === 'run') {
-      card.innerHTML = `<span class="label">Save this application</span>
-        <div class="sheet" data-state="draft">
-          <span class="k">Just applied · draft</span>
-          <div><div class="co">Notion</div><div class="small" style="opacity:.7;margin-top:4px">Design Program Intern · from notion.com/careers</div></div>
-          <details><summary>Posting saved · peek</summary><p style="margin-top:8px">“You'll help run Notion's student design program: plan sessions, support campus leads and report what works.”</p></details>
-          ${radio('bres', 'Résumé you sent', [['pm4', 'PM v4 · last used'], ['res2', 'Research v2']])}
-          <fieldset><legend>Why you applied, in one line</legend><input type="text" name="bwhy" placeholder="What did you lead with?" autocomplete="off"></fieldset>
-          <div class="row"><button class="btn" id="lock">Lock what I sent</button></div>
-        </div>`;
-      card.querySelector('[name="bres"][value="pm4"]').checked = true;
-      card.querySelector('#lock').onclick = () => stopRun('b', 'done', { res: val('bres'), note: txt('bwhy').length });
-    } else {
-      card.innerHTML = `<div class="sheet" data-state="locked"><span class="k">Locked · saved exactly as you sent it</span><div class="co">Notion</div>
-          <dl><dt>Posting</dt><dd>Snapshot saved</dd><dt>Résumé</dt><dd>${S.d.b.res === 'res2' ? 'Research · v2' : 'PM · v4'}</dd></dl></div>` +
-        radio('pref', 'Which would you rather use after every application?', [['a', 'The ApplySpace app I used first'], ['b', 'This one-sheet version'], ['none', 'No preference']]) +
-        text('bwhy2', 'Why?', '') + `<div class="row"><button class="btn" id="n">Finish</button></div>`;
-      card.querySelector('#n').onclick = () => { if (!need('pref')) return warn('Please pick one to finish.'); S.d.b.pref = val('pref'); S.d.b.why = txt('bwhy2'); next(); };
-    }
+  lab('t4'),
+  { render() {
+    card.innerHTML = `<h2>Last question</h2>` + radio('pref', 'You saved an application two different ways. Which would you rather use after every application?', [['first', 'The first way'], ['second', 'The second way'], ['none', 'No preference']]) +
+      text('pwhy', 'Why?') + `<div class="row"><button class="btn" id="n">Finish</button></div>`;
+    $('n').onclick = () => { if (!need('pref')) return warn('Please pick one to finish.'); const p = val('pref'); S.d.t4.pref = p === 'none' ? 'none' : (p === 'first' ? S.ab : (S.ab === 'A' ? 'B' : 'A')); S.d.t4.pwhy = txt('pwhy'); next(); };
   } },
-  { name: 'Send results', render() {
+  { async render() {
     S.ended = S.ended || new Date().toISOString(); save();
-    const out = { v: 1, id: S.id, p: S.p || '', t0: S.started, t1: S.ended, ...S.d };
-    const bytes = new TextEncoder().encode(JSON.stringify(out));
-    let bin = ''; bytes.forEach(b => bin += String.fromCharCode(b));
-    const code = 'AS1.' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    card.innerHTML = `<h1>Thank you.</h1><p><b>One last step:</b> copy your results code and send it back to the person who invited you.</p>
-      <div class="code" id="code">${code}</div>
-      <div class="row"><button class="btn" id="copy">Copy results code</button><span class="muted small" id="ok"></span></div>
-      <p class="muted small">The code holds your answers and task times, nothing else. You can close ApplySpace now.</p>
+    card.innerHTML = `<h1>Thank you.</h1><p>Preparing your results…</p>`;
+    const code = await pack({ v: 2, id: S.id, p: S.p || '', ab: S.ab, t0: S.started, t1: S.ended, ...S.d, log: S.log });
+    let sent = false;
+    if (FORM.url && FORM.field && !S.sent) { try { await fetch(FORM.url, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ [FORM.field]: code }) }); sent = S.sent = true; save(); } catch (e) {} }
+    card.innerHTML = `<h1>Thank you.</h1><p>${sent || S.sent ? 'Your results were sent. As a backup, you can also copy the code below and send it to the person who invited you.' : '<b>One last step:</b> copy your results code and send it back to the person who invited you.'}</p>
+      <div class="code" id="code">${code}</div><div class="row"><button class="btn" id="copy">Copy results code</button><span class="muted small" id="ok"></span></div>
+      <p class="muted small">The code holds your answers, your clicks in the prototype and the task times. Nothing else.</p>
       <div class="row"><button class="btn quiet" id="again">Start a new test on this computer</button></div>`;
-    card.querySelector('#again').onclick = () => { S = fresh(); save(); render(); scrollTo(0, 0); };
-    card.querySelector('#copy').onclick = async () => {
-      try { await navigator.clipboard.writeText(code); card.querySelector('#ok').textContent = 'Copied. Paste it into your reply.'; }
-      catch (e) { const r = document.createRange(); r.selectNodeContents(card.querySelector('#code')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); card.querySelector('#ok').textContent = 'Selected. Press Ctrl or Cmd + C.'; }
-    };
+    $('copy').onclick = async () => { try { await navigator.clipboard.writeText(code); $('ok').textContent = 'Copied. Paste it into your reply.'; }
+      catch (e) { const r = document.createRange(); r.selectNodeContents($('code')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $('ok').textContent = 'Selected. Press Ctrl or Cmd + C.'; } };
+    $('again').onclick = () => { S = fresh(); save(); render(); scrollTo(0, 0); };
   } }
-].filter(s => AB || !s.optional);
+];
+const b64 = bytes => { let s = ''; bytes.forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+async function pack(obj) {
+  const raw = new TextEncoder().encode(JSON.stringify(obj));
+  if (window.CompressionStream) { try { const z = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); return 'AS2z.' + b64(z); } catch (e) {} }
+  return 'AS2.' + b64(raw);
+}
 
 function render() {
   if (S.step >= STEPS.length) S.step = STEPS.length - 1;
-  const st = STEPS[S.step];
-  document.getElementById('where').textContent = (S.p ? S.p + ' · ' : '') + `Step ${S.step + 1} of ${STEPS.length}`;
-  document.getElementById('prog').style.width = (S.step / (STEPS.length - 1) * 100) + '%';
-  st.render();
+  const running = !!S.run && S.phase === 'run';
+  $('shell').hidden = running; $('lab').hidden = !running;
+  if (running) { drawTaskbar(); drawApp(); return; }
+  $('where').textContent = (S.p ? S.p + ' · ' : '') + `Step ${S.step + 1} of ${STEPS.length}`;
+  $('prog').style.width = (S.step / (STEPS.length - 1) * 100) + '%';
+  STEPS[S.step].render();
 }
 render();
 </script>
