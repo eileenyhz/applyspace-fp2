@@ -67,7 +67,8 @@ legend { font-weight: 600; padding: 0; margin-bottom: 2px; }
 .cmp b { font: 400 24px/1.1 var(--serif); }
 .pic { display: flex; gap: 5px; align-items: center; height: 44px; margin: 4px 0; }
 .pic i { display: block; height: 100%; flex: 1; border: 1.5px solid var(--ink); border-radius: 5px; background: linear-gradient(var(--ink), var(--ink)) 6px 8px / 55% 2px no-repeat, linear-gradient(var(--line), var(--line)) 6px 16px / 70% 2px no-repeat, linear-gradient(var(--line), var(--line)) 6px 23px / 45% 2px no-repeat, var(--surface); }
-.pic.one i { flex: 0 0 44%; }
+.pic.one i { flex: 0 0 44%; background: linear-gradient(var(--soft), var(--soft)) 6px 7px / calc(100% - 12px) 19px no-repeat, linear-gradient(var(--ink), var(--ink)) 6px 32px / 30% 3px no-repeat, var(--surface); }
+.pic i.f2 { background: linear-gradient(var(--soft), var(--soft)) 6px 8px / 62% 9px no-repeat, linear-gradient(var(--soft), var(--soft)) 6px 23px / 62% 9px no-repeat, var(--surface); }
 .pic em { font-style: normal; color: var(--muted); font-size: 12px; }
 @media (max-width: 560px) { .cmp { grid-template-columns: minmax(0, 1fr); } }
 .coach { background: var(--attention); color: #161616; padding: 10px max(20px, env(safe-area-inset-right, 0px)) 10px max(20px, env(safe-area-inset-left, 0px)); display: flex; flex-wrap: wrap; gap: 6px 24px; align-items: center; font-size: 13.5px; }
@@ -126,7 +127,7 @@ legend { font-weight: 600; padding: 0; margin-bottom: 2px; }
 .pg-head h3 { font: 400 clamp(34px, 4vw, 46px)/1 var(--serif); letter-spacing: -0.02em; margin: 0; }
 .pg-head .sub { color: var(--muted); margin-top: 6px; }
 .acts { display: flex; gap: 8px; flex-wrap: wrap; }
-.b { font: 500 13.5px/1 var(--sans); padding: 11px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; white-space: nowrap; }
+.b { font: 500 13.5px/1 var(--sans); padding: 11px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; white-space: nowrap; }
 .b:hover { border-color: var(--ink); }
 .b.pri { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .b.pri:hover { background: #333230; }
@@ -141,7 +142,7 @@ legend { font-weight: 600; padding: 0; margin-bottom: 2px; }
 textarea.in { min-height: 120px; resize: vertical; line-height: 1.5; }
 .in:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
-.panel h4 { font: 400 24px/1.1 var(--serif); margin: 0; }
+.panel h4 { font: 400 24px/1.1 var(--serif); margin: 0; overflow-wrap: anywhere; }
 .panel.dash { background: var(--paper); border: 1.5px dashed #A9A59D; }
 .panel.dark { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .panel.dark .label { color: #A9A59D; }
@@ -638,7 +639,9 @@ const lab = key => ({ render() {
   $('go').onclick = () => startTask(key);
 } });
 // One question right after each save. After the second save: the two ways side by side, then which one they'd keep.
-const WAYS = { A: ['Step by step', 'Several screens, one after another.', '<i></i><em>→</em><i></i><em>→</em><i></i><em>→</em><i></i>'], B: ['One sheet', 'Everything on one screen.', '<i></i>'] };
+// Each way is named by what the person did first, since that is the part everyone saw.
+const WAYS = { A: ['Type the company and role', 'The posting and the résumé are added after, on separate screens.', '<i class="f2"></i><em>→</em><i></i><em>→</em><i></i>'],
+  B: ['Paste the job posting', 'ApplySpace reads the company and role from it. One screen.', '<i></i>'] };
 const rate = key => ({ render() {
   const stuck = S.d[key]?.out === 'stuck', second = key === 's2', o = S.order;
   const pic = (v, when, co) => `<div><span class="label">${when} · ${co}</span><div class="pic${v === 'B' ? ' one' : ''}" aria-hidden="true">${WAYS[v][2]}</div><b>${WAYS[v][0]}</b><span class="muted small">${WAYS[v][1]}</span></div>`;
