@@ -53,7 +53,7 @@ table.wide { min-width: 900px; font-size: 13px; } table.wide td { white-space: n
   <header style="display:flex;flex-direction:column;gap:10px">
     <span class="label">ApplySpace · Usability test · Team 8</span>
     <h1>Results</h1>
-    <p class="muted" id="how">Paste every results code you received, in any order, with anything around them. A whole column copied from the form’s response sheet works too. Nothing leaves this page.</p>
+    <p class="muted" id="how">Open the Google Form’s Responses tab, select all, copy, and paste here. Anything around the codes is ignored. Nothing leaves this page.</p>
     <textarea id="in" placeholder="AS2z.…" aria-label="Results codes"></textarea>
     <div class="row"><button class="btn" id="go">Read codes</button><button class="btn sec" id="csv" hidden>Copy as CSV</button><span class="muted" id="msg"></span></div>
   </header>
@@ -103,8 +103,9 @@ async function read() {
   const seen = new Map(); let bad = 0;
   for (const c of found) { try { const d = await decode(c); if (d && d.id) seen.set(d.id, d); } catch (e) { bad++; } }
   const all = [...seen.values()];
-  rows = all.filter(d => d.v === 5 && d.c).sort((a, b) => (a.t0 || '').localeCompare(b.t0 || ''));
-  old = all.length - rows.length;
+  rows = all.filter(d => d.v === 5 && d.c && d.p !== 'TEST')   // ?p=TEST marks our own trial runs
+    .sort((a, b) => (a.t0 || '').localeCompare(b.t0 || ''));
+  old = all.filter(d => d.v !== 5).length;
   const obs = cnt(rows, r => r.p);
   $('msg').textContent = (all.length ? `${rows.length} ${rows.length === 1 ? 'person' : 'people'}: ${obs} observed, ${rows.length - obs} on their own${old ? `. ${old} from an older test version left out` : ''}${bad ? `. ${bad} unreadable` : ''}.` : 'No results codes found. A code starts with AS2z.') + sheet;
   $('out').hidden = !rows.length; $('csv').hidden = !rows.length;

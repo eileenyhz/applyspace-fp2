@@ -226,8 +226,8 @@ const Q = new URLSearchParams(location.search);
 const PCODE = (Q.get('p') || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 12);   // ?p=P1 marks a moderated run
 const FORCE = (Q.get('v') || '').toUpperCase();     // ?v=B swaps the save task to the one-sheet version, for demos. Everyone else gets the app's current steps.
 const FORCE_R = (Q.get('r') || '').toUpperCase();   // ?r=B shows the quick-notes record during the call task, for demos. Everyone else gets the app's current record.
-// A Google Form that receives each person's results by itself. While this is empty, the last screen asks them to send a code back.
-const FORM = { url: '', field: '' };
+// The Google Form that receives each person's results by itself. If sending fails, the last screen asks them to send a code back.
+const FORM = { url: 'https://docs.google.com/forms/d/e/1FAIpQLSd6RJlQS50OehZEp0Y_Xt15LF2pUOpdLnasaKq7GcZrrPJWAA/formResponse', field: 'entry.855580432' };
 
 // ---------- Alex's pre-loaded workspace ----------
 const RES = {
