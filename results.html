@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* Paste codes on top. Underneath: A against B, then recall, then each thing we thought was confusing next to what happened. */
+/* Paste codes on top. Underneath: getting ready, saving, the email idea, and each thing we thought next to what happened. */
 :root { --paper: #F5F3EF; --surface: #FFFFFF; --ink: #161616; --muted: #6B6B6B; --line: #D8D5CF; --soft: #E4E1DA; --good: #D3EEDC; --bad: #F8DDD8;
   --serif: "Instrument Serif", Georgia, serif; --sans: "Inter", -apple-system, Arial, sans-serif; color-scheme: light; }
 * { box-sizing: border-box; }
@@ -58,19 +58,19 @@ table.wide { min-width: 900px; font-size: 13px; } table.wide td { white-space: n
     <div class="row"><button class="btn" id="go">Read codes</button><button class="btn sec" id="csv" hidden>Copy as CSV</button><span class="muted" id="msg"></span></div>
   </header>
   <div id="out" hidden style="display:flex;flex-direction:column;gap:36px">
-    <section><h2>Saving: version A against version B</h2><div class="board" id="ab-cards"></div><div class="scroll"><table id="ab-tbl"></table></div>
-      <p class="note">Everyone saved twice: once with A, the app's current four steps, and once with B, the one sheet. Half started with A and half with B. With a group this small, read differences as a lean, not proof.</p></section>
-    <section><h2>Getting ready for the call</h2><div class="board" id="rc-cards"></div><div class="scroll"><table id="rc-tbl"></table></div>
-      <p class="note">Half saw the current record. Half saw the record that opens with quick notes.</p></section>
+    <section><h2>Getting ready for a call</h2><div class="board" id="rc-cards"></div><div class="scroll"><table id="rc-tbl"></table></div>
+      <p class="note">Everyone worked with the app's current record. The quick-notes version was shown only afterward, next to it, to ask which they would rather have. These are counts from a small group, not proof.</p></section>
+    <section><h2>Saving one application</h2><div class="board" id="sv-cards"></div><div class="scroll"><table id="sv-tbl"></table></div>
+      <p class="note">Everyone saved once, on the app's current steps.</p></section>
+    <section><h2>The idea: add applications from confirmation emails</h2><div class="board" id="idea-cards"></div></section>
     <section><h2>What we thought, against what happened</h2><div class="scroll"><table id="hyp"></table></div></section>
     <section><h2>In their words</h2><div class="quotes" id="quotes"></div></section>
     <section><h2>Per participant</h2><div class="scroll"><table class="wide" id="tbl"></table></div></section>
-    <section id="sec-live" hidden><h2>Live sessions on the full app</h2><div class="scroll"><table class="wide" id="live"></table></div></section>
   </div>
 </div>
 
 <script>
-const KEY = 'applyspace-results-v4';
+const KEY = 'applyspace-results-v5';
 // The published CSV link of the form's response sheet. When set, results load by themselves each time this page opens.
 const SHEET = '';
 const $ = id => document.getElementById(id);
@@ -87,13 +87,14 @@ const mean = a => { const s = nums(a); return s.length ? s.reduce((x, y) => x + 
 const f1 = x => x == null ? '–' : (Math.round(x * 10) / 10).toString();
 const sec = x => x == null ? '–' : f1(x) + 's';
 const of = (k, n) => n ? `${k} of ${n}` : '–';
+const cnt = (g, fn) => g.filter(fn).length;
 const WHO = { ug: 'Undergrad', grad: 'Grad', rg: 'Recent grad', other: 'Other' };
+const DESIGN = { A: 'Current record', B: 'Quick notes', none: 'No preference' };
+const EMAIL = { yes: 'Yes', cond: 'With conditions', no: 'No' };
 const FIRST = w => !w ? 'Nothing' : w === 'c:nav:recall' ? 'Quick Recall' : w === 'tab:job' ? 'The job site' : w === 'search' ? 'Searched Applications' : w.startsWith('c:open-file') ? 'Opened a row in Applications' : w.startsWith('c:page') ? 'Paged through Applications' : w.startsWith('c:nav:') ? 'Another section' : 'Other';
 const right3 = c => c ? (c.resume === 'pm4') + (c.proj === 'ae') + (c.team === 'ea') : 0;
-const recallOk = t => t && t.resume === 'pm4' && t.proj === 'ae';
-const postOk = t => t && t.team === 'ea' && t.loc === 'sf3';
-const save = (r, v) => [r.s1, r.s2].find(t => t && t.ab === v);
-let rows = [], live = [], old = 0;
+const READY = 30;   // seconds we hoped getting ready would take
+let rows = [], old = 0;
 
 async function read() {
   let text = $('in').value, sheet = '';
@@ -102,98 +103,87 @@ async function read() {
   const seen = new Map(); let bad = 0;
   for (const c of found) { try { const d = await decode(c); if (d && d.id) seen.set(d.id, d); } catch (e) { bad++; } }
   const all = [...seen.values()];
-  rows = all.filter(d => d.v === 4 && d.s1).sort((a, b) => (a.t0 || '').localeCompare(b.t0 || ''));
-  live = all.filter(d => d.v === 1); old = all.filter(d => d.v === 2 || d.v === 3).length;
-  $('msg').textContent = all.length ? `${rows.length} tracked run${rows.length === 1 ? '' : 's'}, ${live.length} live session${live.length === 1 ? '' : 's'}${old ? `, ${old} from an older test version left out` : ''}${bad ? `, ${bad} unreadable` : ''}.` + sheet : 'No results codes found. A code starts with AS2z. or AS1.' + sheet;
-  $('out').hidden = !(rows.length || live.length); $('csv').hidden = !rows.length;
+  rows = all.filter(d => d.v === 5 && d.c).sort((a, b) => (a.t0 || '').localeCompare(b.t0 || ''));
+  old = all.length - rows.length;
+  const obs = cnt(rows, r => r.p);
+  $('msg').textContent = (all.length ? `${rows.length} ${rows.length === 1 ? 'person' : 'people'}: ${obs} observed, ${rows.length - obs} on their own${old ? `. ${old} from an older test version left out` : ''}${bad ? `. ${bad} unreadable` : ''}.` : 'No results codes found. A code starts with AS2z.') + sheet;
+  $('out').hidden = !rows.length; $('csv').hidden = !rows.length;
   try { localStorage.setItem(KEY, $('in').value); } catch (e) {}
-  if (rows.length || live.length) draw();
+  if (rows.length) draw();
 }
 
 function draw() {
-  const cnt = (g, fn) => g.filter(fn).length;
   const card = (big, t, small, cls = '') => `<div class="p ${cls}"><b>${big}</b><span>${t}</span><small>${small || ''}</small></div>`;
   const tag = (ok, t) => `<span class="tag ${ok == null ? 'na' : ok ? 'ok' : 'no'}">${t}</span>`;
-  const a = rows.map(r => save(r, 'A')).filter(Boolean), b = rows.map(r => save(r, 'B')).filter(Boolean);
-  const tDone = g => median(g.filter(t => t.out === 'done').map(t => t.s));
-  const both = rows.filter(r => save(r, 'A')?.out === 'done' && save(r, 'B')?.out === 'done');
-  const bFaster = cnt(both, r => save(r, 'B').s < save(r, 'A').s);
-  const pf = k => cnt(rows, r => r.s2?.pref === k), npf = cnt(rows, r => r.s2?.pref);
+  const tReady = g => median(g.filter(r => r.c.out === 'done').map(r => r.c.s));
+  const all3 = g => cnt(g, r => right3(r.c) === 3);
+  const picked = rows.filter(r => r.pick), pk = k => cnt(picked, r => r.pick.pref === k);
+  const sline = (label, v) => `<tr><td>${label}</td><td class="num">${v}</td></tr>`;
 
-  // ---- A against B ----
-  $('ab-cards').innerHTML = card(sec(tDone(a)), 'median save with A', `${cnt(a, t => t.out === 'done' && t.s <= 60)} of ${a.length} within 60s`, 's4') +
-    card(sec(tDone(b)), 'median save with B', `${cnt(b, t => t.out === 'done' && t.s <= 60)} of ${b.length} within 60s`, 's4') +
-    card(`${bFaster}/${both.length}`, 'people were faster with B', `Prefer B: ${pf('B')} · prefer A: ${pf('A')} · no preference: ${pf('none')}`, 's4');
-  const line = (label, fn) => `<tr><td>${label}</td><td class="num">${fn(a)}</td><td class="num">${fn(b)}</td></tr>`;
-  $('ab-tbl').innerHTML = `<tr><th>Measure</th><th>A · current four steps</th><th>B · one sheet</th></tr>` +
-    line('Pressed “I’ve saved it” (the rest pressed “I’m stuck”)', g => of(cnt(g, t => t.out === 'done'), g.length)) +
-    line('Record was locked when they stopped', g => of(cnt(g, t => t.locked), g.length)) +
-    line('Median time until the record locked', g => sec(median(g.map(t => t.tl)))) +
-    line('Median clicks', g => f1(median(g.map(t => t.clicks)))) +
-    line('Copied the job description on the job site', g => of(cnt(g, t => t.copied), g.length)) +
-    line('Saved the posting', g => of(cnt(g, t => t.posting), g.length)) +
-    line('Locked the right résumé', g => of(cnt(g, t => t.right), g.length)) +
-    line('Wrote why', g => of(cnt(g, t => t.why > 0), g.length)) +
-    line('Ease, 1 to 7', g => f1(mean(g.map(t => t.ease)))) +
-    line('Median time when it came first', g => sec(tDone(g.filter(t => t.pos === 1)))) +
-    line('Median time when it came second', g => sec(tDone(g.filter(t => t.pos === 2))));
+  // ---- getting ready ----
+  $('rc-cards').innerHTML = card(sec(tReady(rows)), 'median time to “I’m ready”', `${cnt(rows, r => r.c.out === 'done' && r.c.s <= READY)} of ${rows.length} within ${READY}s`) +
+    card(`${all3(rows)}/${rows.length}`, 'got all three right', 'résumé, project, team') +
+    `<div class="p s6"><span class="label">Shown both, they would rather have</span><span>Quick notes: <b style="font-size:22px">${pk('B')}</b> &nbsp;·&nbsp; Current record: <b style="font-size:22px">${pk('A')}</b> &nbsp;·&nbsp; No preference: <b style="font-size:22px">${pk('none')}</b></span><small>Asked at the end, after they had used the current record.</small></div>`;
+  $('rc-tbl').innerHTML = `<tr><th>Measure</th><th>Result</th></tr>` +
+    sline('Pressed “I’m ready” (the rest pressed “I’m stuck”)', of(cnt(rows, r => r.c.out === 'done'), rows.length)) +
+    sline('How sure of their answers, 1 to 5', f1(mean(rows.map(r => r.c.conf)))) +
+    sline('Went to Quick Recall first', of(cnt(rows, r => r.c.first === 'c:nav:recall'), rows.length)) +
+    sline('Opened the wrong Figma record first', of(cnt(rows, r => r.c.wrongFirst === true), rows.length)) +
+    sline('Opened the saved posting', of(cnt(rows, r => r.c.vp), rows.length)) + sline('Opened the résumé', of(cnt(rows, r => r.c.vr), rows.length)) +
+    sline('Reached for “Interview prep pack” or “Interview brief”', of(cnt(rows, r => r.c.prep), rows.length)) +
+    sline('Looked on the job site, where the posting was gone', of(cnt(rows, r => r.c.site), rows.length));
 
-  // ---- the call ----
-  const c = rows.filter(r => r.c), cA = c.filter(r => r.c.rv === 'A'), cB = c.filter(r => r.c.rv === 'B');
-  const cDone = g => median(g.filter(r => r.c.out === 'done').map(r => r.c.s));
-  const firsts = {}; c.forEach(r => { const k = FIRST(r.c.first); firsts[k] = (firsts[k] || 0) + 1; });
-  $('rc-cards').innerHTML = card(sec(cDone(c)), 'median time to get ready', `${cnt(c, r => r.c.out === 'done' && r.c.s <= 15)} of ${c.length} within 15s`) +
-    card(`${cnt(c, r => right3(r.c) === 3)}/${c.length}`, 'got all three right', 'résumé, project, team') +
-    card(`${cnt(c, r => r.c.wrongFirst === true)}/${c.length}`, 'opened the wrong record first', 'two Figma records, two PM intern roles') +
-    card(`${cnt(c, r => r.c.prep)}/${c.length}`, 'reached for interview prep', 'clicked “Interview prep pack” or “Interview brief”') +
-    `<div class="p s6"><span class="label">Where they went first</span><span>${Object.entries(firsts).sort((x, y) => y[1] - x[1]).map(([k, v]) => `${esc(k)}: <b style="font-size:22px">${v}</b>`).join(' &nbsp;·&nbsp; ') || '–'}</span></div>` +
-    `<div class="p s6"><span class="label">How sure they were</span><span>Sure of their answers: <b style="font-size:22px">${f1(mean(c.map(r => r.c.conf)))}</b> of 5 &nbsp;·&nbsp; Went to the job site, where the posting was gone: <b style="font-size:22px">${cnt(c, r => r.c.site)}</b></span></div>`;
-  const rline = (label, fn) => `<tr><td>${label}</td><td class="num">${fn(cA)}</td><td class="num">${fn(cB)}</td></tr>`;
-  $('rc-tbl').innerHTML = `<tr><th>Measure</th><th>A · current record</th><th>B · quick notes</th></tr>` +
-    rline('People', g => g.length) + rline('Median time to get ready', g => sec(cDone(g))) + rline('Within 15 seconds', g => of(cnt(g, r => r.c.out === 'done' && r.c.s <= 15), g.length)) +
-    rline('All three right', g => of(cnt(g, r => right3(r.c) === 3), g.length)) + rline('How sure, 1 to 5', g => f1(mean(g.map(r => r.c.conf)))) + rline('Opened the saved posting', g => of(cnt(g, r => r.c.vp), g.length)) + rline('Reached for interview prep', g => of(cnt(g, r => r.c.prep), g.length));
+  // ---- saving ----
+  const sv = rows.map(r => r.s1).filter(Boolean), said = sv.filter(t => t.out === 'done');
+  $('sv-cards').innerHTML = card(`${said.length}/${sv.length}`, 'pressed “I’ve saved it”', 'the rest pressed “I’m stuck”') +
+    card(`${cnt(said, t => !t.locked)}/${said.length}`, 'of those had not confirmed the résumé', 'the record still read “Résumé pending”') +
+    card(sec(median(said.map(t => t.s))), 'median time to “I’ve saved it”', `${f1(median(sv.map(t => t.clicks)))} clicks`) +
+    card(f1(mean(sv.map(t => t.ease))), 'ease, 1 to 7', '7 is very easy');
+  $('sv-tbl').innerHTML = `<tr><th>Measure</th><th>Result</th></tr>` +
+    sline('Started with “Log a submitted application”', of(cnt(sv, t => t.entry === 'log'), sv.length)) + sline('Started with “Save a job for later”', of(cnt(sv, t => t.entry === 'later'), sv.length)) +
+    sline('Copied the job description on the job site', of(cnt(sv, t => t.copied), sv.length)) + sline('Saved the posting', of(cnt(sv, t => t.posting), sv.length)) +
+    sline('Confirmed a résumé', of(cnt(sv, t => t.locked), sv.length)) + sline('Confirmed the right résumé', of(cnt(sv, t => t.right), sv.length)) + sline('Wrote why', of(cnt(sv, t => t.why > 0), sv.length)) +
+    sline('Median time until the résumé was confirmed', sec(median(sv.map(t => t.tl))));
+
+  // ---- the idea ----
+  const idea = rows.filter(r => r.idea), ik = k => cnt(idea, r => r.idea.gmail === k);
+  $('idea-cards').innerHTML = card(`${ik('yes')}/${idea.length}`, 'would connect their email', '', 's4') + card(`${ik('cond')}/${idea.length}`, 'only under some conditions', 'their conditions are in the quotes below', 's4') + card(`${ik('no')}/${idea.length}`, 'would not', '', 's4');
 
   // ---- what we thought ----
   const h = (think, measure, result) => `<tr><td style="width:34%">${think}</td><td style="width:33%" class="muted">${measure}</td><td>${result}</td></tr>`;
-  const bRisk = b.filter(t => t.defWrong && t.locked);
   $('hyp').innerHTML = `<tr><th>We thought</th><th>How we checked</th><th>What happened</th></tr>` +
-    h('Saving takes too long: about a dozen actions across four screens.', 'Time and clicks, A against B, with a 60s target.', `A: median ${sec(tDone(a))}, ${f1(median(a.map(t => t.clicks)))} clicks, ${of(cnt(a, t => t.out === 'done' && t.s <= 60), a.length)} within 60s. B: median ${sec(tDone(b))}, ${f1(median(b.map(t => t.clicks)))} clicks.`) +
-    h('People stop before the record is locked, thinking “Save application” was the end.', 'Version A: was the record locked when they pressed “I’ve saved it”?', `${of(cnt(a, t => t.out === 'done' && !t.locked), cnt(a, t => t.out === 'done'))} stopped with it unlocked. B: ${of(cnt(b, t => t.out === 'done' && !t.locked), cnt(b, t => t.out === 'done'))}.`) +
-    h('Two ways to start cause a wrong turn.', 'Version A: first button pressed.', `${of(cnt(a, t => t.entry === 'later'), a.length)} started with “Save a job for later”.`) +
-    h('The posting gets skipped because it is a separate, optional step.', 'Posting saved, A against B.', `A: ${of(cnt(a, t => t.posting), a.length)}. B: ${of(cnt(b, t => t.posting), b.length)}.`) +
-    h('On a call, people don’t go to Quick Recall first.', 'First place they went in the call task.', `${of(cnt(c, r => r.c.first !== 'c:nav:recall'), c.length)} went somewhere else first.`) +
-    h('Two applications at one company get mixed up.', 'First record opened; answers.', `${of(cnt(c, r => r.c.wrongFirst === true), c.length)} opened the wrong one first. ${of(cnt(c, r => r.c.resume !== 'pm4'), c.length)} named the wrong résumé.`) +
-    h('On a call, people want a few bullet notes, not a full record.', 'Call time and accuracy by record design; clicks on interview prep.', `Current record: median ${sec(cDone(cA))}, ${of(cnt(cA, r => right3(r.c) === 3), cA.length)} all right. Quick notes: median ${sec(cDone(cB))}, ${of(cnt(cB, r => right3(r.c) === 3), cB.length)} all right. ${of(cnt(c, r => r.c.prep), c.length)} reached for interview prep.`) +
-    h('“As submitted” isn’t read as frozen.', 'Live sessions only: what they say it means, unprompted.', live.length ? `${cnt(live, r => r.view?.meaning)} of ${live.length} answered. Their words are below.` : 'No live sessions read yet.') +
-    h('Risk of version B: the pre-selected résumé gets locked by mistake.', 'B pre-selects the last-used résumé, which was the wrong one for each task.', `${of(cnt(bRisk, t => !t.right), bRisk.length)} locked the pre-selected résumé. With A: ${of(cnt(a, t => t.locked && !t.right), cnt(a, t => t.locked))} locked a wrong one.`);
+    h('Before a call, people want a few bullet notes, not a full record.', 'Shown both versions after the task: which would they rather have?', `${of(pk('B'), picked.length)} chose quick notes, ${of(pk('A'), picked.length)} the current record. With the current record: median ${sec(tReady(rows))} to ready, ${of(all3(rows), rows.length)} all right.`) +
+    h('People don’t go to Quick Recall first.', 'First place they went while getting ready.', `${of(cnt(rows, r => r.c.first !== 'c:nav:recall'), rows.length)} went somewhere else first.`) +
+    h('Two applications at one company get mixed up.', 'First record opened; the résumé they named.', `${of(cnt(rows, r => r.c.wrongFirst === true), rows.length)} opened the wrong one first. ${of(cnt(rows, r => r.c.resume !== 'pm4'), rows.length)} named the wrong résumé.`) +
+    h('People want interview prep, not only the record.', 'Clicks on “Interview prep pack” or “Interview brief”.', `${of(cnt(rows, r => r.c.prep), rows.length)} reached for it.`) +
+    h('Saving takes too long: about a dozen actions across four screens.', 'Time and clicks on the app’s current steps, against a 60s target.', `Median ${sec(median(said.map(t => t.s)))}, ${f1(median(sv.map(t => t.clicks)))} clicks. ${of(cnt(said, t => t.s <= 60), said.length)} within 60s.`) +
+    h('People stop before the résumé is confirmed, thinking “Save application” was the end.', 'Was the résumé confirmed when they pressed “I’ve saved it”?', `${of(cnt(said, t => !t.locked), said.length)} stopped with it unconfirmed.`) +
+    h('Two ways to start cause a wrong turn.', 'First button pressed.', `${of(cnt(sv, t => t.entry === 'later'), sv.length)} started with “Save a job for later”.`) +
+    h('The posting gets skipped because it is a separate, optional step.', 'Posting saved.', `${of(cnt(sv, t => !t.posting), sv.length)} did not save it.`) +
+    h('Saving by hand is the real cost; people would rather it happened for them.', 'Would they connect their email?', `${of(ik('yes'), idea.length)} yes, ${of(ik('cond'), idea.length)} with conditions, ${of(ik('no'), idea.length)} no.`);
 
   // ---- quotes ----
   const qs = [];
-  rows.forEach(r => [['Stuck on the first save', r.s1?.stuckwhy], ['Stuck on the second save', r.s2?.stuckwhy], ['Why that way of saving', r.s2?.pwhy], ['Confusing', r.end?.confusing]].forEach(([k, v]) => { if (v) qs.push(`<div><span class="muted" style="font-size:12.5px">${esc(r.p || r.id)} · ${k}</span><q>${esc(v)}</q></div>`); }));
-  live.forEach(r => [['“As submitted” means', r.view?.meaning], ['Why', r.view?.why], ['Most confusing', r.view?.confusing]].forEach(([k, v]) => { if (v) qs.push(`<div><span class="muted" style="font-size:12.5px">${esc(r.p || r.id)} · live · ${k}</span><q>${esc(v)}</q></div>`); }));
+  rows.forEach(r => [['Missing before the call', r.c?.missing], [r.s1?.out === 'stuck' ? 'Stuck while saving' : 'Unclear while saving', r.s1?.note], ['Email idea · ' + (EMAIL[r.idea?.gmail] || ''), r.idea?.why], ['Would rather have ' + (DESIGN[r.pick?.pref] || '').toLowerCase(), r.pick?.why], ['Confusing', r.end?.confusing]]
+    .forEach(([k, v]) => { if (v) qs.push(`<div><span class="muted" style="font-size:12.5px">${esc(r.p || r.id)} · ${esc(k)}</span><q>${esc(v)}</q></div>`); }));
   $('quotes').innerHTML = qs.join('') || '<p class="muted" style="padding-top:10px">No written answers yet.</p>';
 
   // ---- per participant ----
   const tm = t => !t ? '–' : t.out === 'stuck' ? tag(false, 'stuck ' + sec(t.s)) : sec(t.s);
-  const sv = t => !t ? '<td>–</td><td>–</td><td>–</td>' : `<td>${tm(t)}</td><td>${t.clicks}</td><td>${tag(t.right, t.right ? 'right résumé' : t.locked ? 'wrong résumé' : 'not locked')}</td>`;
-  $('tbl').innerHTML = `<tr><th>Who</th><th>Order</th><th>Profile</th><th>Apps</th><th>A time</th><th>A clicks</th><th>A result</th><th>B time</th><th>B clicks</th><th>B result</th><th>Prefers</th><th>Record</th><th>Call</th><th>First went to</th><th>Answers</th><th>Sure</th></tr>` +
-    rows.map(r => `<tr><td>${esc(r.p || r.id)}</td><td>${esc(r.order)}</td><td>${esc(WHO[r.end?.who] || '–')}</td><td>${esc(r.end?.apps || '–')}</td>${sv(save(r, 'A'))}${sv(save(r, 'B'))}<td>${esc(r.s2?.pref || '–')}</td>
-      <td>${r.c ? (r.c.rv === 'B' ? 'Quick notes' : 'Current') : '–'}</td><td>${tm(r.c)}</td><td>${r.c ? esc(FIRST(r.c.first)) : '–'}</td><td>${r.c ? tag(right3(r.c) === 3, right3(r.c) + ' of 3') : '–'}</td><td>${r.c?.conf ?? '–'}</td></tr>`).join('');
-
-  // ---- live sessions on the full app ----
-  $('sec-live').hidden = !live.length;
-  const lt = x => !x ? '–' : x.out === 'gaveup' ? tag(false, 'gave up ' + sec(x.s)) : sec(x.s);
-  $('live').innerHTML = `<tr><th>Who</th><th>Profile</th><th>Apps</th><th>Save 1</th><th>Ease</th><th>Save 2</th><th>Recall</th><th>Answer</th><th>Posting</th><th>Trust</th></tr>` +
-    live.map(r => `<tr><td>${esc(r.p || r.id)}</td><td>${esc(WHO[r.bg?.who] || '–')}</td><td>${esc(r.bg?.apps || '–')}</td><td>${lt(r.s1)}</td><td>${r.s1?.ease ?? '–'}</td><td>${lt(r.s2)}</td><td>${lt(r.r)}</td>
-      <td>${r.r ? tag(recallOk(r.r), recallOk(r.r) ? 'correct' : 'wrong') : '–'}</td><td>${r.jd ? tag(postOk(r.jd), postOk(r.jd) ? 'correct' : 'wrong') : '–'}</td><td>${r.view?.trust ?? '–'}</td></tr>`).join('');
+  $('tbl').innerHTML = `<tr><th>Who</th><th>Mode</th><th>Profile</th><th>Apps</th><th>Ready in</th><th>First went to</th><th>Answers</th><th>Sure</th><th>Would rather have</th><th>Save</th><th>Clicks</th><th>Save result</th><th>Ease</th><th>Email idea</th></tr>` +
+    rows.map(r => { const t = r.s1; return `<tr><td>${esc(r.p || r.id)}</td><td>${r.p ? 'Observed' : 'Alone'}</td><td>${esc(WHO[r.end?.who] || '–')}</td><td>${esc(r.end?.apps || '–')}</td><td>${tm(r.c)}</td><td>${esc(FIRST(r.c.first))}</td>
+      <td>${tag(right3(r.c) === 3, right3(r.c) + ' of 3')}</td><td>${r.c.conf ?? '–'}</td><td>${esc(DESIGN[r.pick?.pref] || '–')}</td><td>${tm(t)}</td><td>${t?.clicks ?? '–'}</td>
+      <td>${t ? tag(t.right, t.right ? 'right résumé' : t.locked ? 'wrong résumé' : 'not confirmed') : '–'}</td><td>${t?.ease ?? '–'}</td><td>${esc(EMAIL[r.idea?.gmail] || '–')}</td></tr>`; }).join('');
 }
 
 $('go').onclick = read;
 $('csv').onclick = async () => {
-  const head = ['id', 'participant', 'order', 'record_design', 'profile', 'apps', 'a_s', 'a_out', 'a_clicks', 'a_locked', 'a_right_resume', 'a_posting', 'a_copied_jd', 'a_entry', 'a_ease', 'b_s', 'b_out', 'b_clicks', 'b_locked', 'b_right_resume', 'b_posting', 'b_copied_jd', 'b_ease', 'prefers', 'pref_why', 'call_s', 'call_out', 'call_first', 'call_wrong_first', 'call_right_of_3', 'call_prep_click', 'call_job_site', 'call_sure', 'stuck_why', 'confusing'];
+  const head = ['id', 'participant', 'observed', 'profile', 'apps', 'record_design', 'ready_s', 'ready_out', 'ready_first', 'wrong_record_first', 'right_of_3', 'sure', 'opened_posting', 'opened_resume', 'prep_click', 'job_site', 'missing', 'would_rather_have', 'rather_why',
+    'save_s', 'save_out', 'save_clicks', 'save_entry', 'save_copied_jd', 'save_posting', 'save_confirmed', 'save_right_resume', 'save_ease', 'save_note', 'email_idea', 'email_why', 'confusing'];
   const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const lines = rows.map(r => { const A = save(r, 'A') || {}, B = save(r, 'B') || {}, c = r.c || {};
-    return [r.id, r.p, r.order, r.rv, r.end?.who, r.end?.apps, A.s, A.out, A.clicks, A.locked, A.right, A.posting, A.copied, A.entry, A.ease, B.s, B.out, B.clicks, B.locked, B.right, B.posting, B.copied, B.ease, r.s2?.pref, r.s2?.pwhy, c.s, c.out, c.first, c.wrongFirst, r.c ? right3(r.c) : '', c.prep, c.site, c.conf, [r.s1?.stuckwhy, r.s2?.stuckwhy].filter(Boolean).join(' / '), r.end?.confusing].map(q).join(','); });
+  const lines = rows.map(r => { const c = r.c || {}, t = r.s1 || {};
+    return [r.id, r.p, r.p ? 1 : 0, r.end?.who, r.end?.apps, c.rv, c.s, c.out, c.first, c.wrongFirst, right3(r.c), c.conf, c.vp, c.vr, c.prep, c.site, c.missing, r.pick?.pref, r.pick?.why,
+      t.s, t.out, t.clicks, t.entry, t.copied, t.posting, t.locked, t.right, t.ease, t.note, r.idea?.gmail, r.idea?.why, r.end?.confusing].map(q).join(','); });
   const csv = [head.join(','), ...lines].join('\n');
   try { await navigator.clipboard.writeText(csv); $('msg').textContent = 'CSV copied. Paste it into a spreadsheet.'; }
   catch (e) { $('in').value = csv; $('in').select(); $('msg').textContent = 'Copy blocked. The CSV is in the box above: copy it from there.'; }
