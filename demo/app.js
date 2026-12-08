@@ -262,22 +262,40 @@ function writeIntake(account, view, draft) {
   } catch {
   }
 }
-function appliedForm(draft = {}) {
+function applyImport(draft = {}, imported) {
+  const typed = !!draft.posting?.trim() && draft.posting !== draft.originalPosting;
+  return {
+    ...draft,
+    source: imported.source,
+    company: imported.company || draft.company || "",
+    role: imported.role || draft.role || "",
+    posting: typed ? draft.posting : imported.posting,
+    originalPosting: imported.posting,
+    importNote: "Read from the link: " + imported.role + (imported.company ? " at " + imported.company : "") + "."
+  };
+}
+var postingSummary = (draft = {}) => draft.importNote && draft.posting ? "See the job description we saved" : "Paste the job description instead";
+function appliedForm(draft = {}, versions2 = []) {
   const selected = draft.stage || "submitted";
   const stageChoices = Object.fromEntries(
     Object.entries(stages).filter(([value]) => value !== "draft")
   );
+  const sent = draft.resumeId || "";
+  const pick = (value, label, extra = "") => `<option value="${e(value)}"${extra}${value && value === sent ? " selected" : ""}>${e(label)}</option>`;
+  const resume = versions2.length ? `<label>R\xE9sum\xE9 you sent<select name="resumeId" required>${pick("", "Choose the r\xE9sum\xE9 you sent", sent ? " disabled" : " disabled selected")}${versions2.map((v) => pick(v.id, v.label)).join("")}${pick("later", "I\u2019ll add it later")}</select></label>` : "";
   return back("applications", "Applications") + heading(
     intakeLabels.log,
-    "Record an application and add its submitted materials whenever you have them."
-  ) + `<form class="panel form" data-form="log-applied"><div class="form-pair">
+    "Paste the link. We keep the posting and the r\xE9sum\xE9 you sent."
+  ) + `<form class="panel form" data-form="log-applied">
+      <label>Job posting link<input name="source" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://\u2026" value="${e(draft.source)}" maxlength="1200"><small class="muted" role="status" data-import-status>${e(draft.importNote)}</small></label>
+      <div class="form-pair">
       <label>Company<input name="company" value="${e(draft.company)}" required maxlength="100"></label>
       <label>Role<input name="role" value="${e(draft.role)}" required maxlength="150"></label></div>
+      ${resume}
       <div class="form-pair"><label>Date submitted<input type="date" name="applied" value="${e(draft.applied ?? localDay())}" max="${localDay()}" required></label>
       <label>Hiring stage<select name="stage" id="intake-stage">${options(stageChoices, selected)}</select></label></div>
       <label id="intake-outcome" ${selected === "result" ? "" : "hidden"}>Outcome<select name="outcome" required ${selected === "result" ? "" : "disabled"}>${options({ "": "Choose an outcome", ...outcomes }, draft.outcome || "")}</select></label>
-      <label>Job posting link <span class="muted">Optional</span><input name="source" inputmode="url" value="${e(draft.source)}" maxlength="1200"></label>
-      <label>Job description <span class="muted">Optional</span><textarea name="posting" maxlength="24000" rows="6" placeholder="Paste the posting so it is still here after the employer takes it down.">${e(draft.posting)}</textarea></label>
+      <details data-posting><summary>${postingSummary(draft)}</summary><textarea name="posting" maxlength="24000" rows="6" aria-label="Job description">${e(draft.posting)}</textarea></details>
       <div data-intake-matches></div><div class="actions">${submit("Save application")}${button("Clear draft", "discard-intake", "quiet")}</div></form>`;
 }
 function showCaptureMatches(form, matches) {
@@ -1419,7 +1437,11 @@ async function render({ preserveSearch = false, focusControl = "" } = {}) {
       html = applications(r, f, view === "recall");
     } else if (["capture", "capture-review", "log-applied"].includes(view)) {
       captureDraft = readIntake(session.workspaceKey, view);
-      html = view === "log-applied" ? appliedForm(captureDraft || {}) : capture(captureDraft, view === "capture-review");
+      if (view === "log-applied") {
+        const library2 = await api("resumes", { params: { limit: 36 } });
+        if (ticket !== sequence) return;
+        html = appliedForm(captureDraft || {}, library2.items);
+      } else html = capture(captureDraft, view === "capture-review");
     } else if (view === "resumes") {
       const data = await api("resumes", { params: libraryFilter });
       if (ticket !== sequence) return;
@@ -2144,9 +2166,10 @@ async function submitted(form) {
       delete pending2.allowDuplicate;
       writeIntake(account, captureView, pending2);
       captureDraft = pending2;
+      const { resumeId: sent, importNote, ...fields } = pending2;
       const a = await api("applications", {
         method: "POST",
-        data: { ...pending2, allowDuplicate: choice?.checked === true }
+        data: { ...fields, allowDuplicate: choice?.checked === true }
       });
       if (a.duplicate) {
         if (form.isConnected) {
@@ -2158,6 +2181,29 @@ async function submitted(form) {
       writeIntake(account, captureView, null);
       if (!form.isConnected || account !== session.workspaceKey) return;
       captureDraft = null;
+      if (logged && sent && sent !== "later") {
+        try {
+          const chosen = await api("applications/" + a.id + "/draft", {
+            method: "POST",
+            data: { resumeId: sent, note: "", revision: a.revision }
+          });
+          await api("applications/" + a.id + "/lock", {
+            method: "POST",
+            data: { confirm: true, applied: fields.applied, revision: chosen.revision }
+          });
+          notify("Saved with the r\xE9sum\xE9 you sent.");
+          go("application/" + a.id);
+        } catch {
+          notify("Application saved. Choose the r\xE9sum\xE9 you sent.");
+          go("materials/" + a.id);
+        }
+        return;
+      }
+      if (logged && sent === "later") {
+        notify("Application saved. R\xE9sum\xE9 pending.");
+        go("application/" + a.id);
+        return;
+      }
       if (logged) notify("Application saved. Now choose the r\xE9sum\xE9 you sent.");
       go("materials/" + a.id);
       return;
@@ -2361,10 +2407,44 @@ document.addEventListener("input", (ev) => {
   if (ev.target.id === "app-picker")
     pickerResults(ev.target.value).catch(showError);
 });
+async function readPostingLink(form, raw) {
+  const status = form.querySelector("[data-import-status]");
+  const value = String(raw || "").trim();
+  if (!status || status.dataset.url === value) return;
+  status.dataset.url = value;
+  if (!/^(?:https?:\/\/)?[\w-]+(?:\.[\w-]+)+\/\S+$/i.test(value)) return;
+  status.textContent = "Reading the posting\u2026";
+  try {
+    const imported = await api("import-job", {
+      method: "POST",
+      data: { url: /^https?:/i.test(value) ? value : "https://" + value }
+    });
+    if (!form.isConnected || status.dataset.url !== value) return;
+    captureDraft = applyImport(captureDraft || {}, imported);
+    for (const name of ["source", "company", "role", "posting"])
+      form.elements[name].value = captureDraft[name];
+    status.dataset.url = captureDraft.source;
+    status.textContent = captureDraft.importNote;
+    form.querySelector("details[data-posting] summary").textContent = postingSummary(captureDraft);
+  } catch {
+    if (!form.isConnected || status.dataset.url !== value) return;
+    captureDraft = { ...captureDraft, importNote: "" };
+    status.textContent = "Couldn\u2019t read this link. Paste the job description below.";
+    form.querySelector("details[data-posting]").open = true;
+  }
+  writeIntake(session.workspaceKey, "log-applied", captureDraft);
+}
+document.addEventListener("paste", (ev) => {
+  const field = ev.target;
+  if (field.form?.dataset.form === "log-applied" && field.name === "source")
+    setTimeout(() => void readPostingLink(field.form, field.value));
+});
 document.addEventListener("change", (ev) => {
   const el = ev.target, { view } = route();
-  if (el.form?.dataset.form === "log-applied" && el.name === "source")
+  if (el.form?.dataset.form === "log-applied" && el.name === "source") {
     void checkCaptureMatches(el.form, el.value);
+    void readPostingLink(el.form, el.value);
+  }
   if (el.id === "intake-stage") {
     const outcome = document.getElementById("intake-outcome");
     outcome.hidden = el.value !== "result";
