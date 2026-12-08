@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f5f3ef" />
+    <meta
+      name="description"
+      content="ApplySpace keeps each role, submitted résumé, and interview together in your private application workspace."
+    />
+    <title>ApplySpace · demo</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div id="app">
+      <main class="auth-wrap">
+        <div class="brand">ApplySpace</div>
+        <p role="status">Opening workspace…</p>
+      </main>
+    </div>
+    <dialog id="modal" aria-labelledby="dialog-title"></dialog>
+    <dialog id="discard-dialog" aria-labelledby="discard-title" aria-describedby="discard-description">
+      <form method="dialog">
+        <header><h2 id="discard-title">Discard unsaved changes?</h2></header>
+        <p id="discard-description">Closing this form will discard the changes you made.</p>
+        <div class="actions">
+          <button class="btn primary" type="submit" value="keep" autofocus>Keep editing</button>
+          <button class="btn danger" type="submit" value="discard">Discard changes</button>
+        </div>
+      </form>
+    </dialog>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script src="sql-wasm.js"></script>
+    <script type="module" src="demo.js"></script>
+  </body>
+</html>
