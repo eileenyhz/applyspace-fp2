@@ -224,6 +224,7 @@ button.tr:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 const KEY = 'applyspace-slice-v6';   // bump on every change to the flow, so nobody resumes an older version
 const Q = new URLSearchParams(location.search);
 const PCODE = (Q.get('p') || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 12);   // ?p=P1 marks a moderated run
+const OBSERVED = !!PCODE && PCODE !== 'TEST';   // ?p=TEST is a trial run: same screens as a participant, left out of the results
 const FORCE = (Q.get('v') || '').toUpperCase();     // ?v=B swaps the save task to the one-sheet version, for demos. Everyone else gets the app's current steps.
 const FORCE_R = (Q.get('r') || '').toUpperCase();   // ?r=B shows the quick-notes record during the call task, for demos. Everyone else gets the app's current record.
 // The Google Form that receives each person's results by itself. If sending fails, the last screen asks them to send a code back.
@@ -637,10 +638,10 @@ const lab = key => ({ render() {
 const STEPS = [
   // 1. Intro and consent. With ?p=P1 it is an observed session: same test, plus thinking out loud.
   { render() {
-    card.innerHTML = `<span class="label">${PCODE ? 'Observed session · ' + esc(PCODE) : '4 minutes · no sign-up'}</span><h1>Help test ApplySpace</h1>
+    card.innerHTML = `<span class="label">${OBSERVED ? 'Observed session · ' + esc(PCODE) : '4 minutes · no sign-up'}</span><h1>Help test ApplySpace</h1>
       <p>We’re a student team testing a prototype of ApplySpace. It keeps a record of every job you apply to: the posting and the résumé you sent.</p>
       <p>You’ll get ready for a recruiter’s call, then save one job application. We’re testing the design, not you.</p>
-      ${PCODE ? '<p><b>Please think out loud:</b> say what you’re looking for and what you expect to happen.</p>' : ''}
+      ${OBSERVED ? '<p><b>Please think out loud:</b> say what you’re looking for and what you expect to happen.</p>' : ''}
       <p class="muted small">We record your clicks, answers and task times. No name, and you can stop at any time.</p>` + cont('I agree, let’s start');
     $('n').onclick = () => { S.d.w = innerWidth; next(); };
   } },

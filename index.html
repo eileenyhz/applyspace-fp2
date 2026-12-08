@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ApplySpace · FP2</title>
-<meta name="description" content="ApplySpace, Team 8, IDSN 523. FP2: concept, visual system, prototype, testing protocol, AI production log and the plan to the final.">
+<meta name="description" content="ApplySpace, Team 8, IDSN 523. FP2: concept, visual system, prototype, user testing, AI production log and the week to the final.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap">
@@ -278,6 +278,7 @@ section { margin-top: 72px; }
 .task .t { font: 400 clamp(48px, 5vw, 68px)/1 var(--serif); font-variant-numeric: tabular-nums; }
 .task .t small { font: 400 12px/1 var(--sans); color: var(--muted); margin-left: 6px; }
 .task q { font: 400 19px/1.35 var(--serif); quotes: "“" "”"; }
+.task .f { font: 400 19px/1.35 var(--serif); }
 .task .ok { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; margin-top: auto; }
 .acc details { border-top: 1px solid var(--line); }
 .acc details:last-child { border-bottom: 1px solid var(--line); }
@@ -626,95 +627,77 @@ dialog::backdrop { background: rgba(18,18,17,.78); backdrop-filter: blur(4px); }
   <!-- ================= Testing ================= -->
   <section id="testing" aria-labelledby="h-test">
     <div class="board">
-      <div class="bar"><h2 id="h-test">A recruiter is calling. What did you send?</h2><span class="label">4 · User testing protocol</span></div>
+      <div class="bar"><h2 id="h-test">A recruiter is calling. What did you send?</h2><span class="label">4 · User testing</span></div>
       <div class="p s7">
-        <span class="label">Scenario, read aloud</span>
-        <p class="scen">You are Alex, a graduate student applying to product management internships. You tailor your résumé for different roles, and companies sometimes contact you weeks later.</p>
+        <span class="label">Scenario</span>
+        <p class="scen">You are Alex, applying to dozens of internships, each with a slightly different résumé. Weeks later, a recruiter calls about one of them.</p>
+        <p><a class="pill" href="test.html?p=TEST">Try the 4-minute test ↗</a></p>
       </div>
       <div class="p s5">
-        <span class="label">Who we test with</span>
+        <span class="label">Who we tested with</span>
         <div class="who">
-          <div><b>3</b><span>moderated sessions, 25 minutes each, all three tasks</span></div>
-          <div><b>15–20</b><span>unmoderated responses to Task 2: time, path, and which résumé they say they sent</span></div>
+          <div><b>6</b><span>graduate students, on their own devices, nobody watching</span></div>
+          <div><b>2</b><span>tasks: get ready for a call in 30 seconds, save one application in 60</span></div>
         </div>
-        <p style="font-size:13.5px">USC undergraduates and graduate students who applied to 10+ internships or jobs in the past six months and tailor their résumés.</p>
-        <p class="muted" style="font-size:13px">Not represented: students outside USC, experienced job seekers, people with accessibility needs, and long-term use. A simulated call is calmer than a real one, and unmoderated responses show what people did, not why.</p>
+        <p class="muted" style="font-size:13px">Not represented: undergraduates, experienced job seekers and people with accessibility needs. We have clicks and times, not reasons.</p>
       </div>
 
-      <div class="p s3 task">
-        <span class="label">Task 1 · Save</span>
-        <p class="t">60s<small>target</small></p>
-        <q>You just applied to a Figma internship. Save what you’ll want to have on hand if a recruiter calls.</q>
-        <button class="see" type="button" data-shot="5"><img src="screens/s06.jpg" alt="" loading="lazy" width="694" height="434"><span>06 Review packet</span></button>
-        <p class="ok">Success: the record holds the posting and the résumé sent, and the participant recognizes it as locked. Benchmark: a spreadsheet row, about 20 seconds.</p>
+      <div class="p s4 task">
+        <span class="label">Finding 1 · Wrong application</span>
+        <p class="t">2 of 6</p>
+        <p class="f">opened the other Figma role first, because the list led with the company.</p>
+        <p class="ok">Changed: each row leads with the role.</p>
       </div>
-      <div class="p s6 task key">
-        <span class="label">Task 2 · Recall</span>
-        <div class="top">
-          <p class="t">15s<small>target</small></p>
-          <q>A Figma recruiter is on the phone about the PM internship. Show me the résumé they received, and tell me which project you led with and why.</q>
-        </div>
-        <button class="see" type="button" data-shot="8"><img src="screens/s09.jpg" alt="" loading="lazy" width="694" height="434"><span>09 Quick Recall</span></button>
-        <p class="ok">Success: Figma PM Intern, résumé v4 and the Accessible Editor project, without help.</p>
+      <div class="p s4 task">
+        <span class="label">Finding 2 · Wrong button</span>
+        <p class="t">3 of 6</p>
+        <p class="f">pressed “Interview prep pack” before the record, because it was the main button.</p>
+        <p class="ok">Changed: Quick Recall is the main button.</p>
       </div>
-      <div class="p s3 task">
-        <span class="label">Task 3 · The posting</span>
-        <p class="t">—<small>untimed</small></p>
-        <q>The recruiter asks what drew you to the role. The posting is no longer online. Find what it said.</q>
-        <div class="ph"><span>Saved posting in Recall</span><small>Added to the prototype Dec 3</small></div>
-        <p class="ok">Success: opens the saved posting and explains in their own words what “locked” means.</p>
+      <div class="p s4 task">
+        <span class="label">Finding 3 · Unfinished saves</span>
+        <p class="t">2 of 5</p>
+        <p class="f">who said “saved” had confirmed a résumé, because the form ended at “Save application”.</p>
+        <p class="ok">Changed: saving continues to “Which résumé did you send?”</p>
       </div>
 
       <div class="p s12 acc">
-        <span class="label">One moderated session · about 25 minutes</span>
-        <div class="sess" role="img" aria-label="Welcome 3 minutes, background 4 minutes, three tasks 14 minutes, debrief 4 minutes">
-          <div style="flex:3"><span>Welcome</span><small>3 min</small></div>
-          <div style="flex:4"><span>Background</span><small>4 min</small></div>
-          <div class="main" style="flex:14"><span>Three tasks, one at a time</span><small>14 min</small></div>
-          <div style="flex:4"><span>Debrief</span><small>4 min</small></div>
-        </div>
+        <span class="label">Evidence</span>
         <div>
           <details>
-            <summary>Moderator script</summary>
-            <div class="in">
-              <ol>
-                <li><b>Welcome and consent (2 min).</b> Purpose, timing, notes; ask before recording. <q>We’re testing the design, not you. You can stop anytime.</q></li>
-                <li><b>Think aloud (1 min).</b> <q>Say what you’re looking at and what you expect before you click.</q> Don’t teach the interface.</li>
-                <li><b>Background (4 min).</b> Two or three questions on how they track applications today.</li>
-                <li><b>Tasks (14 min).</b> One at a time, read aloud. Time tasks 1 and 2 from the end of the prompt. Hint only when blocked, and log it.</li>
-                <li><b>Debrief (4 min).</b> Clear and unclear moments, what they would change first, confidence from 1 to 5.</li>
-              </ol>
-            </div>
-          </details>
-          <details>
-            <summary>Question bank</summary>
-            <div class="in qb">
-              <div><span class="label">Before</span><ul>
-                <li>How do you currently handle this?</li>
-                <li class="ours">Tell me about the last time a company contacted you about an application. What did you do first?</li>
-                <li class="ours">How do you know which résumé you sent where?</li>
-              </ul></div>
-              <div><span class="label">During</span><ul>
-                <li>What are you expecting to happen?</li>
-                <li>What makes you say that?</li>
-                <li class="ours">What do you think “lock” will do?</li>
-              </ul></div>
-              <div><span class="label">After</span><ul>
-                <li>What did you expect but not find?</li>
-                <li class="ours">Would you trust this record during a real call? Why?</li>
-                <li class="ours">What told you this was the résumé you sent?</li>
-              </ul></div>
-            </div>
-          </details>
-          <details>
-            <summary>Evidence we capture</summary>
+            <summary>Task times</summary>
             <div class="in">
               <ul>
-                <li>Completion or abandonment, task time, wrong turns, repeated actions, hesitation, requests for help.</li>
-                <li>Expectations before acting, and confidence afterward (1–5).</li>
-                <li>Direct quotes and observed behavior, logged apart from our interpretation.</li>
+                <li><b>Get ready for a call.</b> 4 of 6 found all three answers. Median 49 seconds against a 30-second target.</li>
+                <li>The three who searched took 19 to 48 seconds. The three who did not took 51 to 148.</li>
+                <li><b>Save one application.</b> The two complete saves took 82 and 121 seconds against a 60-second target, with nine tab switches each.</li>
               </ul>
-              <p>Findings are written as: [Users] struggled to [goal] because [observed cause], resulting in [impact].</p>
+            </div>
+          </details>
+          <details>
+            <summary>In a participant’s words</summary>
+            <div class="in">
+              <p><q>I saw no place to save the job description.</q> Translated from Chinese.</p>
+              <p>Changed: the save form has a job description field.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Two closing questions</summary>
+            <div class="in">
+              <ul>
+                <li><b>Add applications from email?</b> 3 yes, 3 with conditions, 0 no.</li>
+                <li><b>Which record reads better?</b> 3 the current record, 2 quick notes, 1 neither.</li>
+              </ul>
+            </div>
+          </details>
+          <details>
+            <summary>Limits</summary>
+            <div class="in">
+              <ul>
+                <li>Ease ratings did not match behaviour: two students who saved nothing rated the task 5 of 7.</li>
+                <li>We do not know which conditions the three “conditional” students meant.</li>
+                <li>The changes have not been retested.</li>
+              </ul>
             </div>
           </details>
         </div>
@@ -735,26 +718,16 @@ dialog::backdrop { background: rgba(18,18,17,.78); backdrop-filter: blur(4px); }
   <!-- ================= This week ================= -->
   <section id="week" aria-labelledby="h-week">
     <div class="board">
-      <div class="bar"><h2 id="h-week">This week</h2><span class="label">Dec 2 – 9 · plan to the final</span></div>
+      <div class="bar"><h2 id="h-week">This week</h2><span class="label">Dec 2 – 9 · the week to the final</span></div>
       <div class="p s12">
         <div class="cal">
           <div class="day"><span class="dow">Wed</span><span class="dn">2</span><span class="due">FP2 due</span><h3>Submit</h3><p>The coded app moves to paper and ink.</p></div>
-          <div class="day"><span class="dow">Thu</span><span class="dn">3</span><h3>Get test-ready</h3><p>One résumé version per record, the saved posting in Recall, the unmoderated test set up.</p></div>
-          <div class="day x3"><span class="dow">Fri – Sun</span><span class="dn">4 – 6</span><h3>Test</h3><p>Three moderated sessions, about 25 minutes each. The unmoderated test stays open. Observations logged the same day.</p></div>
-          <div class="day"><span class="dow">Mon</span><span class="dn">7</span><h3>Revise</h3><p>Three findings, the revisions they lead to, and the A/B proposal for the next test.</p></div>
-          <div class="day"><span class="dow">Tue</span><span class="dn">8</span><h3>Rehearse</h3><p>Final deck, demo run-through, reflection.</p></div>
+          <div class="day"><span class="dow">Thu</span><span class="dn">3</span><h3>Restyle</h3><p>The hosted app is paper and ink.</p></div>
+          <div class="day x3"><span class="dow">Fri – Sun</span><span class="dn">4 – 6</span><h3>Build the test</h3><p>One four-minute test in the browser: get ready for a call, then save one application.</p></div>
+          <div class="day"><span class="dow">Mon</span><span class="dn">7</span><h3>Test</h3><p>The test goes out by link.</p></div>
+          <div class="day"><span class="dow">Tue</span><span class="dn">8</span><h3>Revise</h3><p>Six responses, three findings, four changes to the app.</p></div>
           <div class="day"><span class="dow">Wed</span><span class="dn">9</span><span class="due">Final · 7 pm</span><h3>Present</h3><p>Deck, prototype, component library, testing summary, AI log.</p></div>
         </div>
-      </div>
-      <div class="p s12">
-        <span class="label">Still missing for the final</span>
-        <ul class="todo wide">
-          <li>Test findings, and the revisions they led to</li>
-          <li>Error and recovery states in the prototype</li>
-          <li>Annotated wireflow</li>
-          <li>The role of AI in the product, for the deck</li>
-          <li>Final reflection</li>
-        </ul>
       </div>
     </div>
   </section>
